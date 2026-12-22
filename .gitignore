@@ -1,0 +1,5 @@
+# Copyrighted books and their local file names stay on this computer
+*.pdf
+content/books.local.js
+.claude/
+.DS_Store

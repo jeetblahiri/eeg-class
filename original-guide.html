@@ -1,0 +1,3820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="aurora">
+  <title>EEG &amp; MEG Engineering &amp; Neuroscience Reference Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Aurora dark mineral-slate foundation + requested #0B0F17 obsidian ground */
+      --background: #0B0F17;
+      --surface-container-low: #101622;
+      --surface-container: #141C2B;
+      --surface-container-high: #1C273B;
+
+      /* Text */
+      --on-surface: #EDF3F5;
+      --on-surface-variant: #96A7B8;
+
+      /* Borders */
+      --outline: #384963;
+      --outline-variant: #222E42;
+
+      /* Base Aurora Accents */
+      --primary: #22D3EE;
+      --on-primary: #07121A;
+      --primary-container: #113242;
+      --on-primary-container: #CFFAFE;
+      --secondary: #64748B;
+      --tertiary: #34D399;
+      --error: #FB7185;
+      --on-error: #1F070D;
+
+      /* 2. Five Domain-Specific Engineering & Neuroscience Accents */
+      --accent-biophysics: #22D3EE;   /* Cyan: Cellular Origins & Volume Conduction */
+      --accent-acquisition: #F59E0B;  /* Amber: Sensors, Montages & Hardware */
+      --accent-dsp: #10B981;          /* Emerald: Preprocessing & Signal Analysis */
+      --accent-source: #A78BFA;       /* Violet: Forward/Inverse & Connectivity */
+      --accent-clinical: #FB7185;     /* Rose: Clinical Diagnostics, Sleep & BCI */
+
+      /* Data Series */
+      --data-1: #22D3EE;
+      --data-2: #10B981;
+      --data-3: #F59E0B;
+      --data-4: #A78BFA;
+      --data-5: #FB7185;
+      --data-context: #475569;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style Effects & Glassmorphism */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, rgba(22, 31, 48, 0.88) 0%, rgba(16, 22, 34, 0.94) 100%);
+      --glass-surface: rgba(16, 22, 34, 0.78);
+      --topbar-bg: rgba(11, 15, 23, 0.88);
+      --shadow-elevated: 0 18px 42px rgba(4, 7, 13, 0.55);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+
+      /* Domain Tints */
+      --tint-biophysics: color-mix(in srgb, var(--accent-biophysics) 13%, transparent);
+      --border-biophysics: color-mix(in srgb, var(--accent-biophysics) 38%, transparent);
+      --tint-acquisition: color-mix(in srgb, var(--accent-acquisition) 13%, transparent);
+      --border-acquisition: color-mix(in srgb, var(--accent-acquisition) 38%, transparent);
+      --tint-dsp: color-mix(in srgb, var(--accent-dsp) 13%, transparent);
+      --border-dsp: color-mix(in srgb, var(--accent-dsp) 38%, transparent);
+      --tint-source: color-mix(in srgb, var(--accent-source) 13%, transparent);
+      --border-source: color-mix(in srgb, var(--accent-source) 38%, transparent);
+      --tint-clinical: color-mix(in srgb, var(--accent-clinical) 13%, transparent);
+      --border-clinical: color-mix(in srgb, var(--accent-clinical) 38%, transparent);
+
+      /* 3. Shared Foundation Tokens */
+      --positive: #34D399;
+      --warning: #F59E0B;
+      --focus: #22D3EE;
+
+      /* Narrative / Reference Type Scale */
+      --display-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.45rem, 1.15rem + 1.1vw, 2rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.35rem);
+      --body-size: clamp(0.975rem, 0.94rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    /* Focus Accessibility */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--background); }
+    ::-webkit-scrollbar-thumb { background: var(--outline-variant); border-radius: var(--rounded-full); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--outline); }
+
+    /* Sticky Top Navigation Bar */
+    .sticky-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .topbar-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--accent-biophysics);
+      background: var(--tint-biophysics);
+      border: 1px solid var(--border-biophysics);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .topbar-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .domain-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .legend-chip {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded-full);
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .legend-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: currentColor;
+    }
+    .chip-bio { color: var(--accent-biophysics); background: var(--tint-biophysics); border-color: var(--border-biophysics); }
+    .chip-acq { color: var(--accent-acquisition); background: var(--tint-acquisition); border-color: var(--border-acquisition); }
+    .chip-dsp { color: var(--accent-dsp); background: var(--tint-dsp); border-color: var(--border-dsp); }
+    .chip-src { color: var(--accent-source); background: var(--tint-source); border-color: var(--border-source); }
+    .chip-cli { color: var(--accent-clinical); background: var(--tint-clinical); border-color: var(--border-clinical); }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      padding: 0.55rem 0.9rem;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { background: var(--surface-container-high); border-color: var(--primary); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.7rem;
+    }
+    .btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Main Workspace Layout: Collapsible Left Index + Main Canvas */
+    .workspace-shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      max-width: 1520px;
+      margin: 0 auto;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      align-items: start;
+      transition: grid-template-columns var(--dur-short) var(--ease-out);
+    }
+    .workspace-shell.sidebar-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr);
+      gap: 0;
+    }
+    .workspace-shell * { min-width: 0; }
+
+    /* Left Collapsible Module Index */
+    .module-sidebar {
+      position: sticky;
+      top: 4.5rem;
+      background: var(--panel-gradient);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      max-height: calc(100vh - 5.5rem);
+      overflow-y: auto;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .workspace-shell.sidebar-collapsed .module-sidebar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-16px);
+      padding: 0;
+      border: none;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .index-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .index-link {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--rounded);
+      padding: 0.55rem 0.65rem;
+      min-height: 44px;
+      color: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .index-link:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .index-link.active {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Main Content Canvas */
+    .main-canvas {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+      min-width: 0;
+    }
+
+    /* Hero Header (Static per base reset) */
+    .hero-panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-elevated);
+    }
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--accent-biophysics);
+      margin-bottom: var(--space-sm);
+    }
+    h1.hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .hero-lede {
+      max-width: 68ch;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg) 0;
+      font-size: 1.05rem;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .metric-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: 1.55rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .metric-note {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Concept Map Hub */
+    .concept-hub {
+      background: var(--panel-gradient);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .hub-toolbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .search-field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: min(340px, 100%);
+      flex: 1 1 300px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .search-input-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: stretch;
+    }
+    input[type="text"], input[type="number"], select {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      padding: 0.55rem 0.75rem;
+      min-height: 44px;
+      width: 100%;
+    }
+    select {
+      padding-right: 2rem;
+    }
+    .quick-tags {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+    .tag-btn {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      padding: 0.3rem 0.6rem;
+      min-height: 36px;
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tag-btn:hover { border-color: var(--primary); color: var(--on-surface); }
+
+    /* Pipeline Flow Grid + SVG Connectors */
+    .pipeline-stage {
+      position: relative;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      overflow-x: auto;
+    }
+    .pipeline-nodes {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(150px, 1fr));
+      gap: var(--space-md);
+      position: relative;
+      z-index: 2;
+      min-width: 1080px;
+    }
+    .pipe-node {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      position: relative;
+      transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+    }
+    .pipe-node:hover {
+      transform: translateY(-2px);
+      border-color: var(--outline);
+    }
+    .pipe-node.selected {
+      box-shadow: 0 0 0 2px var(--primary);
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+    .pipe-node.upstream {
+      box-shadow: 0 0 0 1px var(--accent-biophysics);
+      border-color: var(--accent-biophysics);
+    }
+    .pipe-node.downstream {
+      box-shadow: 0 0 0 1px var(--accent-dsp);
+      border-color: var(--accent-dsp);
+    }
+    .pipe-node.dimmed {
+      opacity: 0.36;
+    }
+    .pipe-node.search-match {
+      box-shadow: 0 0 0 2px var(--accent-acquisition);
+      border-color: var(--accent-acquisition);
+    }
+    .pipe-step {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pipe-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .pipe-sub {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+    .pipe-rel-badge {
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      align-self: flex-start;
+      margin-top: auto;
+    }
+
+    /* Core Mechanism Drawer */
+    .mechanism-drawer {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .drawer-io {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .io-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .equation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      overflow-x: auto;
+      margin: var(--space-sm) 0;
+    }
+
+    /* Deep-Dive Modules */
+    .module-card {
+      background: var(--panel-gradient);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      scroll-margin-top: 5rem;
+    }
+    .module-header {
+      padding: var(--space-lg);
+      border-bottom: var(--hairline);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .module-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+    .module-badge-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    h2.module-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .module-summary {
+      color: var(--on-surface-variant);
+      max-width: 66ch;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .module-body {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+    .module-card.collapsed .module-body {
+      display: none;
+    }
+    .module-card.collapsed .module-header {
+      border-bottom: none;
+    }
+
+    /* Subsections & Layouts */
+    .sub-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .sub-grid-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .prose-col {
+      max-width: 65ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .prose-col p { margin: 0; }
+    .prose-col ul {
+      margin: 0;
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    h4.microhead {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface-variant);
+    }
+
+    /* Callouts & Technical Notes */
+    .callout {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .callout-bio { border-left-color: var(--accent-biophysics); }
+    .callout-acq { border-left-color: var(--accent-acquisition); }
+    .callout-dsp { border-left-color: var(--accent-dsp); }
+    .callout-src { border-left-color: var(--accent-source); }
+    .callout-cli { border-left-color: var(--accent-clinical); }
+
+    /* Interactive Lab Panels */
+    .lab-panel {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .lab-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    .canvas-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      position: relative;
+      min-height: 260px;
+    }
+    .canvas-well canvas {
+      width: 100%;
+      height: 250px;
+      display: block;
+    }
+    .readout-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .readout-cell {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .readout-val {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tr:last-child td { border-bottom: none; }
+    .num { font-family: var(--font-label); font-variant-numeric: tabular-nums; }
+
+    /* Sub-tabs inside dense modules (keeping top-level modules exposed) */
+    .subtab-bar {
+      display: flex;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .subtab-btn {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: 0.45rem 0.85rem;
+      min-height: 40px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .subtab-btn.active {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--primary);
+    }
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: flex; flex-direction: column; gap: var(--space-lg); }
+
+    /* Interactive 10-20 Scalp SVG */
+    .scalp-grid-wrap {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+    }
+    .scalp-svg-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .elec-node {
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .elec-circle {
+      fill: var(--surface-container-high);
+      stroke: var(--accent-acquisition);
+      stroke-width: 1.5;
+    }
+    .elec-circle.active-focus {
+      fill: var(--accent-clinical);
+      stroke: var(--on-surface);
+      stroke-width: 2;
+    }
+    .elec-label {
+      fill: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 9px;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    /* Search Highlight in Content */
+    .search-hit-module {
+      box-shadow: 0 0 0 2px var(--accent-acquisition);
+    }
+
+    /* Footer */
+    .sources-footer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive Rules */
+    @media (max-width: 1024px) {
+      .workspace-shell {
+        grid-template-columns: 1fr;
+      }
+      .module-sidebar {
+        position: static;
+        max-height: none;
+      }
+      .workspace-shell.sidebar-collapsed .module-sidebar {
+        display: none;
+      }
+      .mechanism-drawer, .sub-grid-asym, .scalp-grid-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .workspace-shell { padding: var(--space-sm); }
+      .hero-panel, .concept-hub, .module-header, .module-body { padding: var(--space-md); }
+      .domain-legend { display: none; }
+      .drawer-io { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Navigation Bar -->
+  <nav class="sticky-topbar" aria-label="Primary Workspace Controls">
+    <div class="topbar-brand">
+      <span class="topbar-code">EEG // MEG</span>
+      <span class="topbar-title">Biophysics, Signal Processing &amp; Clinical Neurophysiology</span>
+    </div>
+
+    <div class="domain-legend" aria-label="Domain Color Key">
+      <span class="legend-chip chip-bio">Biophysics</span>
+      <span class="legend-chip chip-acq">Acquisition</span>
+      <span class="legend-chip chip-dsp">Signal Processing</span>
+      <span class="legend-chip chip-src">Source Localization</span>
+      <span class="legend-chip chip-cli">Clinical &amp; BCI</span>
+    </div>
+
+    <div class="topbar-controls">
+      <button type="button" class="btn btn-sm" id="toggle-sidebar-btn" onclick="toggleSidebar()" aria-expanded="true">
+        <i data-lucide="panel-left" width="16" height="16"></i>
+        <span>Module Index</span>
+      </button>
+      <button type="button" class="btn btn-sm" onclick="expandAllModules()">Expand All</button>
+      <button type="button" class="btn btn-sm" onclick="collapseAllModules()">Collapse All</button>
+    </div>
+  </nav>
+
+  <!-- Workspace: Collapsible Module Index + Main Canvas -->
+  <div class="workspace-shell" id="workspace-shell">
+
+    <!-- Collapsible Left-Hand Module Index -->
+    <aside class="module-sidebar" id="module-sidebar" aria-label="Module Index">
+      <div class="sidebar-header">
+        <span class="data-label">Signal Lifecycle Index</span>
+        <button type="button" class="btn btn-sm" onclick="toggleSidebar()" aria-label="Close Module Index">
+          <i data-lucide="x" width="14" height="14"></i>
+        </button>
+      </div>
+      <ul class="index-list" id="sidebar-index-list">
+        <li>
+          <button type="button" class="index-link active" data-module="mod-1" onclick="focusModule('mod-1')">
+            <span class="index-num chip-bio">M1</span>
+            <span>Cellular &amp; Network Origins</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="index-link" data-module="mod-2" onclick="focusModule('mod-2')">
+            <span class="index-num chip-bio">M2</span>
+            <span>Physics of Volume Conduction</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="index-link" data-module="mod-3" onclick="focusModule('mod-3')">
+            <span class="index-num chip-acq">M3</span>
+            <span>Acquisition, Sensors &amp; Montages</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="index-link" data-module="mod-4" onclick="focusModule('mod-4')">
+            <span class="index-num chip-dsp">M4</span>
+            <span>Preprocessing &amp; Artifact Removal</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="index-link" data-module="mod-5" onclick="focusModule('mod-5')">
+            <span class="index-num chip-dsp">M5</span>
+            <span>Time, Frequency, Wavelet &amp; Nonlinear Analysis</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="index-link" data-module="mod-6" onclick="focusModule('mod-6')">
+            <span class="index-num chip-src">M6</span>
+            <span>Forward/Inverse Localization &amp; Connectivity</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="index-link" data-module="mod-7" onclick="focusModule('mod-7')">
+            <span class="index-num chip-cli">M7</span>
+            <span>Clinical Diagnostics, Sleep &amp; BCI</span>
+          </button>
+        </li>
+      </ul>
+
+      <div style="margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--hairline);">
+        <div class="data-label" style="margin-bottom: var(--space-xs);">Governing Linear Model</div>
+        <div class="equation-well" style="font-size: 0.85rem; margin: 0;">
+          $$\mathbf{Y} = \mathbf{A}\mathbf{X} + \boldsymbol{\eta}$$
+        </div>
+        <p style="font-size: 0.78rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 0 0;">
+          $N_{\text{ch}} \times N_t$ sensor matrix $\mathbf{Y}$ mapped from source currents $\mathbf{X}$ via lead-field $\mathbf{A}$ plus noise $\boldsymbol{\eta}$.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Technical Canvas -->
+    <main class="main-canvas">
+
+      <!-- Static Hero Header -->
+      <header class="hero-panel">
+        <div class="hero-kicker">End-to-End Engineering &amp; Neurophysiology Reference</div>
+        <h1 class="hero-title">From Ionic Synaptic Currents to Clinical &amp; BCI Decoding</h1>
+        <p class="hero-lede">
+          Electroencephalography (EEG) and Magnetoencephalography (MEG) are the only noninvasive modalities that directly sample neuronal electrical signaling on a millisecond timescale. Unlike hemodynamic methods (fMRI, PET) that lag neuronal firing by seconds, scalp potentials and extracranial magnetic flux measure real-time projections of synchronous postsynaptic current dipoles across cortical networks.
+        </p>
+        <div class="hero-metrics">
+          <div class="metric-tile">
+            <div class="data-label">Temporal Resolution</div>
+            <div class="metric-value">~1 ms</div>
+            <div class="metric-note">Direct ionic current tracking</div>
+          </div>
+          <div class="metric-tile">
+            <div class="data-label">Synchronous Cortical Patch</div>
+            <div class="metric-value">10–30 cm²</div>
+            <div class="metric-note">&ge; 10⁵ pyramidal neurons</div>
+          </div>
+          <div class="metric-tile">
+            <div class="data-label">Scalp Electrode Impedance</div>
+            <div class="metric-value">0.1–5 k&Omega;</div>
+            <div class="metric-note">Ag/AgCl reversible cup standard</div>
+          </div>
+          <div class="metric-tile">
+            <div class="data-label">Fundamental Forward Equation</div>
+            <div class="metric-value">Y = AX + &eta;</div>
+            <div class="metric-note">Linear quasi-static mixing</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Interactive Concept Map & Pipeline Navigation Hub -->
+      <section class="concept-hub" aria-label="Interactive Pipeline Concept Map">
+        <div class="hub-toolbar">
+          <div>
+            <div class="data-label">Interactive Signal Pipeline Hub</div>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Trace Upstream Dependencies &amp; Downstream Outputs</h3>
+          </div>
+          <div class="search-field-wrap">
+            <label for="pipeline-search" class="field-label">Filter Pipeline &amp; Modules by Keyword</label>
+            <div class="search-input-row">
+              <input type="text" id="pipeline-search" placeholder="Search e.g. ICA, beamformer, dipole, wavelet, epilepsy, ERP…" oninput="filterPipeline(this.value)">
+              <button type="button" class="btn btn-sm" onclick="clearPipelineSearch()">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-tags" aria-label="Quick Keyword Filters">
+          <span class="data-label" style="margin-right: var(--space-xs);">Quick filter:</span>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('ICA')">ICA</button>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('beamformer')">Beamformer</button>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('dipole')">Dipole</button>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('wavelet')">Wavelet</button>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('epilepsy')">Epilepsy</button>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('ERP')">ERP</button>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('SQUID')">SQUID / OPM</button>
+          <button type="button" class="tag-btn" onclick="applyQuickFilter('apnea')">Apnea / PSG</button>
+        </div>
+
+        <div class="pipeline-stage">
+          <div class="pipeline-nodes" id="pipeline-nodes">
+            <button type="button" class="pipe-node selected" data-node="0" data-module="mod-1" onclick="selectPipelineNode(0)">
+              <div class="pipe-step" style="color: var(--accent-biophysics);"><span>01 // Biophysics</span><span>&rarr;</span></div>
+              <div class="pipe-title">Cellular Origins</div>
+              <div class="pipe-sub">EPSPs/IPSPs, Layer III/V Pyramidal Dipoles, Oscillations &amp; ERPs</div>
+              <span class="pipe-rel-badge chip-bio">Selected</span>
+            </button>
+
+            <button type="button" class="pipe-node downstream" data-node="1" data-module="mod-2" onclick="selectPipelineNode(1)">
+              <div class="pipe-step" style="color: var(--accent-biophysics);"><span>02 // Physics</span><span>&rarr;</span></div>
+              <div class="pipe-title">Volume Conduction</div>
+              <div class="pipe-sub">Quasi-Static Maxwell, Lead Fields, Spheres vs. BEM/FEM</div>
+              <span class="pipe-rel-badge chip-dsp">Downstream</span>
+            </button>
+
+            <button type="button" class="pipe-node downstream" data-node="2" data-module="mod-3" onclick="selectPipelineNode(2)">
+              <div class="pipe-step" style="color: var(--accent-acquisition);"><span>03 // Hardware</span><span>&rarr;</span></div>
+              <div class="pipe-title">Sensor Acquisition</div>
+              <div class="pipe-sub">Ag/AgCl, SQUIDs/OPMs, 10–20 Montages, ADCs &amp; Nyquist</div>
+              <span class="pipe-rel-badge chip-dsp">Downstream</span>
+            </button>
+
+            <button type="button" class="pipe-node downstream" data-node="3" data-module="mod-4" onclick="selectPipelineNode(3)">
+              <div class="pipe-step" style="color: var(--accent-dsp);"><span>04 // Conditioning</span><span>&rarr;</span></div>
+              <div class="pipe-title">Preprocessing &amp; ICA</div>
+              <div class="pipe-sub">EOG/EMG/ECG Artifacts, FIR/IIR Filters, FastICA, SSP &amp; ASR</div>
+              <span class="pipe-rel-badge chip-dsp">Downstream</span>
+            </button>
+
+            <button type="button" class="pipe-node downstream" data-node="4" data-module="mod-5" onclick="selectPipelineNode(4)">
+              <div class="pipe-step" style="color: var(--accent-dsp);"><span>05 // Analysis</span><span>&rarr;</span></div>
+              <div class="pipe-title">Time, Freq &amp; Wavelets</div>
+              <div class="pipe-sub">Hjorth, Welch PSD, STFT, CWT/DWT/UDWT, Entropy &amp; Nonlinear</div>
+              <span class="pipe-rel-badge chip-dsp">Downstream</span>
+            </button>
+
+            <button type="button" class="pipe-node downstream" data-node="5" data-module="mod-6" onclick="selectPipelineNode(5)">
+              <div class="pipe-step" style="color: var(--accent-source);"><span>06 // Inverse</span><span>&rarr;</span></div>
+              <div class="pipe-title">Source &amp; Connectivity</div>
+              <div class="pipe-sub">Dipoles, s-LORETA, RAP Beamformer, MUCA/AJD, PLV &amp; Coherence</div>
+              <span class="pipe-rel-badge chip-dsp">Downstream</span>
+            </button>
+
+            <button type="button" class="pipe-node downstream" data-node="6" data-module="mod-7" onclick="selectPipelineNode(6)">
+              <div class="pipe-step" style="color: var(--accent-clinical);"><span>07 // Translation</span><span>&bull;</span></div>
+              <div class="pipe-title">Clinical, Sleep &amp; BCI</div>
+              <div class="pipe-sub">Epilepsy, EPs/IOM, Anoxia, PSG Apnea, MI-BCI &amp; QEEG</div>
+              <span class="pipe-rel-badge chip-dsp">Downstream</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Core Mechanism Drawer -->
+        <div class="mechanism-drawer" id="mechanism-drawer" aria-live="polite">
+          <div>
+            <div class="data-label" id="drawer-kicker">Core Mechanism // Stage 01</div>
+            <h3 class="subhead" id="drawer-title" style="margin-top: var(--space-xs);">Synchronous Cortical Postsynaptic Current Dipoles</h3>
+            <p id="drawer-desc" style="margin: 0; color: var(--on-surface-variant);">
+              Pyramidal neurons in cortical layers III and V are aligned with apical dendrites perpendicular to the pial surface. Excitatory or inhibitory synaptic inputs generate localized transmembrane sinks and sources completed by passive return loops, forming an open-field current dipole that summates linearly across 10⁵+ synchronously active neurons.
+            </p>
+            <div class="drawer-io">
+              <div class="io-box">
+                <div class="data-label">Upstream Input</div>
+                <div id="drawer-input" style="font-size: 0.875rem; margin-top: 0.25rem;">Thalamocortical &amp; intracortical synaptic bursts; voltage-gated Ca²⁺ &amp; NMDA currents</div>
+              </div>
+              <div class="io-box">
+                <div class="data-label">Downstream Output</div>
+                <div id="drawer-output" style="font-size: 0.875rem; margin-top: 0.25rem;">Primary current density vector J_p(r) driving extracellular potential V and B-field</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="data-label">Governing Mathematical Form</div>
+            <div class="equation-well" id="drawer-eq">
+              $$\mathbf{J}_p^Q(\mathbf{r}) = Q\,\delta(\mathbf{r} - \mathbf{r}_Q)\,\mathbf{e}_Q, \qquad \mathbf{Q} = \int \mathbf{J}_p(\mathbf{r})\,dV$$
+            </div>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-top: var(--space-sm);">
+              <button type="button" class="btn btn-primary" id="drawer-jump-btn" onclick="jumpToSelectedModule()">
+                <span>Open Full Module 1</span>
+                <i data-lucide="arrow-down-right" width="16" height="16"></i>
+              </button>
+              <span id="search-status-text" class="data-label" style="align-self: center;"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 1: CELLULAR & NETWORK ORIGINS OF BRAIN SIGNALS               -->
+      <!-- =================================================================== -->
+      <section class="module-card" id="mod-1" data-keywords="cellular active conductances hodgkin-huxley nmda calcium pyramidal dipole epsp ipsp stellate action potential oscillation delta theta alpha beta gamma erp ripple up down ephaptic">
+        <div class="module-header">
+          <div class="module-header-left">
+            <div class="module-badge-row">
+              <span class="legend-chip chip-bio">Module 01 // Biophysics</span>
+              <span class="data-label">Cellular Neurophysiology &amp; Oscillatory Generators</span>
+            </div>
+            <h2 class="module-title">Cellular &amp; Network Origins of Brain Signals</h2>
+            <p class="module-summary">
+              Why scalp electrodes and SQUID magnetometers capture slow postsynaptic potentials from palisades of cortical pyramidal cells rather than brief axonal action potentials or spherical stellate interneurons.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="toggleModule('mod-1', this)">Collapse</button>
+        </div>
+
+        <div class="module-body">
+          <div class="sub-grid-asym">
+            <div class="prose-col">
+              <h3 class="subhead">Active Conductances, Synaptic Loops &amp; Open-Field Dipoles</h3>
+              <p>
+                Cortical membranes contain both passive Ohmic leaks and voltage- or ligand-gated <strong>active (non-Ohmic) conductances</strong> — including Hodgkin–Huxley $\text{Na}^+/\text{K}^+$ channels, NMDA receptors, and dense voltage-dependent $\text{Ca}^{2+}$ channels concentrated at the apical dendritic tuft. These active conductances generate sharp, localized transmembrane current sinks near firing threshold.
+              </p>
+              <p>
+                When an excitatory neurotransmitter opens postsynaptic cation channels at an apical dendrite, positive ions flow inward (creating an extracellular <strong>current sink</strong>, negative polarity) and exit passively at the soma/basal dendrites (creating an extracellular <strong>current source</strong>, positive polarity). Because all current flows in a closed loop, this separation of sink and source forms a macroscopic <strong>current dipole</strong> $\mathbf{Q} = I \cdot d \cdot \mathbf{e}$. Crucially, because both excitatory (EPSP) and inhibitory (IPSP) synapses flip polarity depending on whether they terminate distally (apical tuft) or proximally (soma), scalp polarity alone cannot disambiguate excitation from inhibition.
+              </p>
+              <div class="callout callout-bio">
+                <h4 class="microhead">Why Action Potentials Cancel Out</h4>
+                <p style="margin: 0;">
+                  Action potentials last ~1 ms and propagate as quadrupolar waveforms along unaligned axonal fibers, preventing temporal overlap across populations. Conversely, postsynaptic potentials (EPSPs/IPSPs) last 10–100+ ms and summate linearly across <strong>$10^5$ or more</strong> parallel pyramidal neurons in cortical layers III and V (spanning $10\text{–}30\text{ cm}^2$ for scalp-visible spikes). Radially symmetric stellate interneurons form <strong>closed fields</strong> whose internal currents cancel externally.
+                </p>
+              </div>
+            </div>
+
+            <div class="prose-col">
+              <h3 class="subhead">Synchronization: Chemical, Gap-Junction &amp; Ephaptic Coupling</h3>
+              <p>
+                Population visibility requires temporal synchrony across thousands of neurons via three mechanisms:
+              </p>
+              <ul>
+                <li><strong>Recurrent Canonical Circuits:</strong> Layer IV stellate cells drive superficial (II/III) and deep (V/VI) pyramidal cells, balanced by fast-spiking GABAergic basket interneurons. Excitatory feedback produces avalanche reverberation restrained by perisomatic shunting inhibition.</li>
+                <li><strong>Basket-Cell Pacemaker &amp; Gamma (20–80 Hz):</strong> Perisomatic basket cells coupled by electrical gap junctions deliver synchronized IPSCs to pyramidal somata; pyramidal neurons fire only inside the narrow rebound window between IPSCs.</li>
+                <li><strong>Up/Down States &amp; Nested Rhythms:</strong> Slow cortical delta oscillations ($0.5\text{–}2\text{ Hz}$) reflect synchronized shifts between hyperpolarized <em>Down</em> states ($&lt; -70\text{ mV}$) and depolarized <em>Up</em> states ($\approx -60\text{ mV}$), during which nested $20\text{–}80\text{ Hz}$ gamma bursts emerge.</li>
+                <li><strong>Ephaptic Entrainment:</strong> Extracellular local field potentials of $2\text{–}4\text{ mV/mm}$ passively modulate neighboring firing probability proportional to the field rate of change $dV/dt$.</li>
+              </ul>
+              <div class="equation-well">
+                $$I_{\text{membrane}} = C_m \frac{dV_m}{dt} + g_{\text{Na}} m^3 h (V_m - E_{\text{Na}}) + g_{\text{K}} n^4 (V_m - E_{\text{K}}) + g_{\text{Ca}}(V_m - E_{\text{Ca}}) + g_{\text{syn}}(t)(V_m - E_{\text{syn}})$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator 1: Cellular Population Dipole & Up/Down State Synthesizer -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-biophysics);">Interactive Lab 01 // Cellular Summation &amp; Network Rhythms</div>
+                <h3 class="subhead" style="margin: 0;">Pyramidal Dipole Synchrony &amp; Nested Oscillation Simulator</h3>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm" id="sim1-mode-sync" aria-pressed="true" onclick="setSim1Mode('sync')">Synchronous Pyramidal (Open Field)</button>
+                <button type="button" class="btn btn-sm" id="sim1-mode-async" aria-pressed="false" onclick="setSim1Mode('async')">Asynchronous Pyramidal</button>
+                <button type="button" class="btn btn-sm" id="sim1-mode-stellate" aria-pressed="false" onclick="setSim1Mode('stellate')">Stellate Closed Field</button>
+                <button type="button" class="btn btn-sm" id="sim1-mode-updown" aria-pressed="false" onclick="setSim1Mode('updown')">Up/Down Delta + Nested Gamma</button>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="control-group">
+                <label for="sim1-sync-slider" class="field-label">Population Synchrony (%): <span id="sim1-sync-val">85</span>%</label>
+                <input type="range" id="sim1-sync-slider" min="5" max="100" value="85" oninput="updateSim1Sync(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="sim1-psp-slider" class="field-label">PSP Duration (ms): <span id="sim1-psp-val">45</span> ms</label>
+                <input type="range" id="sim1-psp-slider" min="2" max="120" value="45" oninput="updateSim1Psp(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="sim1-gamma-slider" class="field-label">Basket-Cell IPSC Rate (Hz): <span id="sim1-gamma-val">40</span> Hz</label>
+                <input type="range" id="sim1-gamma-slider" min="15" max="80" value="40" oninput="updateSim1Gamma(this.value)">
+              </div>
+            </div>
+
+            <div class="canvas-well">
+              <canvas id="sim1-canvas"></canvas>
+            </div>
+
+            <div class="readout-strip">
+              <div class="readout-cell">
+                <div class="data-label">Active Geometry</div>
+                <div class="readout-val" id="sim1-geom-out">Parallel Layer III/V Palisade</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Net Dipole Moment |Q|</div>
+                <div class="readout-val" id="sim1-q-out">24.8 nA·m</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Temporal Overlap Factor</div>
+                <div class="readout-val" id="sim1-overlap-out">High (PSP &gt; 20 ms)</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Extracranial Visibility</div>
+                <div class="readout-val" id="sim1-vis-out" style="color: var(--positive);">Strong Macroscopic Signal</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frequency Bands & ERPs Table -->
+          <div>
+            <h3 class="subhead">Macroscopic EEG/MEG Spectral Taxonomy &amp; Event-Related Potentials</h3>
+            <p style="color: var(--on-surface-variant); max-width: 68ch; margin-top: 0;">
+              Spontaneous ongoing oscillations reflect background network states analyzed in the frequency domain, whereas <strong>Event-Related Potentials (ERPs)</strong> are time-locked to sensory or cognitive events and extracted by trial averaging so non-time-locked background rhythms cancel out.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rhythm / Band</th>
+                    <th>Frequency (Hz)</th>
+                    <th>Primary Cortical / Subcortical Generators</th>
+                    <th>Physiological &amp; Cognitive Correlates</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Infra-slow / Deco-second</strong></td>
+                    <td class="num">&lt; 0.1 – 1.0</td>
+                    <td>Cortical apical dendritic sustained depolarization (requires DC-coupled amplifiers)</td>
+                    <td>Preparatory sets (CNV), attentional readiness, slow behavioral fluctuations</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Delta</strong></td>
+                    <td class="num">1.0 – 4.0</td>
+                    <td>Cortical Down (&lt; &minus;70 mV) &harr; Up (&minus;60 mV) transitions; thalamic lesions unmask cortical origin</td>
+                    <td>Slow-wave deep sleep, anesthesia, focal structural lesions (polymorphic delta), ischemia</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Theta</strong></td>
+                    <td class="num">4.0 – 8.0</td>
+                    <td>Medial prefrontal cortex &amp; Anterior Cingulate Cortex (ACC, ~6.8 Hz frontal midline theta via s-LORETA); hippocampus</td>
+                    <td>Working memory, mental arithmetic bursts (~20 s intervals), drowsiness, neonatal background</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Alpha</strong></td>
+                    <td class="num">8.0 – 13.0</td>
+                    <td>Occipital, parieto-central thalamocortical loops; Rolandic mu rhythm over sensorimotor strip</td>
+                    <td>Relaxed wakefulness (eyes closed); suppressed (ERD) by visual input or motor movement</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Beta (Beta 1 / Beta 2)</strong></td>
+                    <td class="num">13.0 – 30.0</td>
+                    <td>Frontal &amp; sensorimotor cortex; recurrent cortical-basal ganglia loops</td>
+                    <td>Active concentration, motor hold/rebound (ERS), benzodiazepine/barbiturate effect</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gamma</strong></td>
+                    <td class="num">20.0 – 80.0 (40 Hz)</td>
+                    <td>Fast-spiking perisomatic GABAergic basket cells pacing pyramidal rebound firing</td>
+                    <td>Feature binding, sensory attention, nested inside slow-wave Up states, tonic seizure onset (20–40 Hz)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>HFOs / Ripples</strong></td>
+                    <td class="num">100 – &lt; 200+</td>
+                    <td>Hippocampal population spike bursts; neocortical summated perisomatic IPSPs</td>
+                    <td>Memory consolidation (sharp-wave ripples); pathological epileptogenic zone demarcation</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 2: PHYSICS OF VOLUME CONDUCTION (CORTEX TO SCALP)            -->
+      <!-- =================================================================== -->
+      <section class="module-card" id="mod-2" data-keywords="volume conduction maxwell quasi-static dipole primary secondary lead field spherical model bem fem skull conductivity radial tangential meg eeg comparison triangular loop">
+        <div class="module-header">
+          <div class="module-header-left">
+            <div class="module-badge-row">
+              <span class="legend-chip chip-bio">Module 02 // Biophysics</span>
+              <span class="data-label">Quasi-Static Electromagnetism &amp; Forward Head Models</span>
+            </div>
+            <h2 class="module-title">Physics of Volume Conduction (Cortex to Scalp)</h2>
+            <p class="module-summary">
+              How primary neuronal currents drive passive Ohmic volume currents through the brain, CSF, low-conductivity skull, and scalp — and why spherical symmetry makes MEG blind to radial dipoles yet immune to skull smearing.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="toggleModule('mod-2', this)">Collapse</button>
+        </div>
+
+        <div class="module-body">
+          <div class="sub-grid-2">
+            <div class="prose-col">
+              <h3 class="subhead">Quasi-Static Maxwell’s Equations &amp; Current Dipoles</h3>
+              <p>
+                At neurophysiological frequencies (&lt; 1 kHz), capacitive and inductive propagation delays in head tissue are negligible, permitting the <strong>quasi-static approximation</strong> of Maxwell’s equations ($\mathbf{E} = -\nabla V$, $\nabla \cdot \mathbf{J} = 0$). Total current density $\mathbf{J}(\mathbf{r})$ decomposes into the active neuronal <strong>primary current</strong> $\mathbf{J}_p(\mathbf{r})$ (transmembrane ionic pumping inside or near synapses) and the passive Ohmic <strong>volume (secondary) current</strong> $-\sigma(\mathbf{r})\nabla V(\mathbf{r})$ driven by the macroscopic electric field:
+              </p>
+              <div class="equation-well">
+                $$\mathbf{J}(\mathbf{r}) = \mathbf{J}_p(\mathbf{r}) - \sigma(\mathbf{r})\nabla V(\mathbf{r}), \qquad \nabla \cdot \big(\sigma(\mathbf{r})\nabla V(\mathbf{r})\big) = \nabla \cdot \mathbf{J}_p(\mathbf{r})$$
+              </div>
+              <p>
+                For an idealized point current dipole $\mathbf{J}_p^Q(\mathbf{r}) = Q\,\delta(\mathbf{r} - \mathbf{r}_Q)\,\mathbf{e}_Q$ in an <strong>infinite homogeneous medium</strong> of constant conductivity $\sigma$, the electric potential $V(\mathbf{r})$ and magnetic field $\mathbf{B}(\mathbf{r})$ follow directly from Poisson’s equation and the Biot–Savart / Ampère–Laplace law (Ilmoniemi &amp; Sarvas):
+              </p>
+              <div class="equation-well">
+                $$V(\mathbf{r}) = \frac{1}{4\pi\sigma}\,\frac{\mathbf{Q}\cdot(\mathbf{r}-\mathbf{r}_Q)}{\|\mathbf{r}-\mathbf{r}_Q\|^3}, \qquad \mathbf{B}(\mathbf{r}) = \frac{\mu_0}{4\pi}\,\frac{\mathbf{Q}\times(\mathbf{r}-\mathbf{r}_Q)}{\|\mathbf{r}-\mathbf{r}_Q\|^3}$$
+              </div>
+              <p>
+                Notice that because $\nabla \times (\sigma \nabla V) = 0$ in infinite homogeneous space, the volume current contributes <em>zero</em> to $\mathbf{B}(\mathbf{r})$ — only $\mathbf{J}_p$ generates the magnetic field!
+              </p>
+            </div>
+
+            <div class="prose-col">
+              <h3 class="subhead">Inhomogeneous Head Models: Spheres, BEM &amp; FEM</h3>
+              <p>
+                In a realistic bounded head conductor $G$ divided into piecewise-constant nested compartments $G_1$ (scalp, bounded by $S_1$), $G_2$ (skull, bounded by $S_2$), and $G_3$ (intracranial brain volume, bounded by $S_3$), secondary boundary currents accumulate at conductivity discontinuities $S_i$.
+              </p>
+              <ul>
+                <li><strong>Spherically Symmetric Conductor ($\sigma(\mathbf{r}) = \sigma(r)$):</strong> Exhibits three landmark theorems: (1) The radial magnetic component $B_r(\mathbf{r}) = \mathbf{B}_0(\mathbf{r})\cdot\mathbf{e}_r$ equals the infinite homogeneous field; (2) Any <strong>radial dipole</strong> produces $\mathbf{B}(\mathbf{r}) = \mathbf{0}$ everywhere outside the head; (3) Outside $G$, $\mathbf{B}(\mathbf{r})$ depends only on $\mathbf{J}_p$ in closed form (derived via the triangular current loop $\mathbf{J}_p^s, \mathbf{J}_{s,1}^p, \mathbf{J}_{s,2}^p$) and is completely independent of the radial conductivity profile $\sigma(r)$.</li>
+                <li><strong>Boundary Element Method (BEM):</strong> Discretizes compartment surfaces ($S_1, S_2, S_3$) into triangular meshes; fast for piecewise-isotropic shells. Because skull conductivity is low, MEG forward solvers often model only the inner skull boundary $S_3$.</li>
+                <li><strong>Finite Element Method (FEM):</strong> Discretizes the entire 3D volume into tetrahedra/hexahedra, capturing anisotropic white-matter conductivity tensors, CSF shunting, and skull defects (burr holes).</li>
+              </ul>
+              <div class="callout callout-bio">
+                <h4 class="microhead">Half-Space Mirror-Source Principle</h4>
+                <p style="margin: 0;">
+                  For a semi-infinite conductor $z \le 0$ bounded by vacuum ($\partial V/\partial z = 0$ at $z=0$), the surface potential is solved exactly by placing a mirror dipole at $(x_0, y_0, -z_0)$ with moment $[q_x, q_y, -q_z]^T$ — doubling the tangential potential at the scalp interface.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator 2: Radial vs Tangential Dipole & Head Conduction -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-biophysics);">Interactive Lab 02 // Spherical Forward Physics</div>
+                <h3 class="subhead" style="margin: 0;">Radial (Gyrus) vs. Tangential (Sulcus) Dipole Sensitivity Explorer</h3>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm" onclick="setDipolePreset(0, 0.78)">Gyrus Crown (Radial 0&deg;)</button>
+                <button type="button" class="btn btn-sm" onclick="setDipolePreset(90, 0.72)">Sulcus Wall (Tangential 90&deg;)</button>
+                <button type="button" class="btn btn-sm" onclick="setDipolePreset(45, 0.45)">Deep Oblique (45&deg;)</button>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="control-group">
+                <label for="sim2-angle-slider" class="field-label">Dipole Tilt from Radial Axis (&theta;): <span id="sim2-angle-val">45</span>&deg;</label>
+                <input type="range" id="sim2-angle-slider" min="0" max="90" value="45" oninput="updateSim2Angle(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="sim2-depth-slider" class="field-label">Normalized Eccentricity (r_Q / r_brain): <span id="sim2-depth-val">0.75</span></label>
+                <input type="range" id="sim2-depth-slider" min="20" max="90" value="75" oninput="updateSim2Depth(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="sim2-skull-slider" class="field-label">Brain-to-Skull Conductivity Ratio: <span id="sim2-skull-val">40</span>:1</label>
+                <input type="range" id="sim2-skull-slider" min="1" max="80" value="40" oninput="updateSim2Skull(this.value)">
+              </div>
+            </div>
+
+            <div class="canvas-well" style="min-height: 290px;">
+              <canvas id="sim2-canvas" style="height: 280px;"></canvas>
+            </div>
+
+            <div class="readout-strip">
+              <div class="readout-cell">
+                <div class="data-label">Tangential Component Q_tan</div>
+                <div class="readout-val" id="sim2-qtan-out">0.71 Q</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Radial Component Q_rad</div>
+                <div class="readout-val" id="sim2-qrad-out">0.71 Q</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">MEG Peak |B_r|</div>
+                <div class="readout-val" id="sim2-meg-out">70.7% max</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">EEG Skull Attenuation</div>
+                <div class="readout-val" id="sim2-eeg-out">High Spatial Blur</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Direct EEG vs MEG Comparison Table -->
+          <div>
+            <h3 class="subhead">Direct Engineering &amp; Biophysical Comparison: EEG vs. MEG</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Physical / Practical Dimension</th>
+                    <th>Electroencephalography (EEG)</th>
+                    <th>Magnetoencephalography (MEG)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Measured Physical Quantity</strong></td>
+                    <td>Scalp electric potential difference $V(\mathbf{r}_i) - V_{\text{ref}}$ ($\mu\text{V}$ scale) driven by volume currents</td>
+                    <td>Extracranial magnetic flux density $\mathbf{B}(\mathbf{r})$ ($\text{fT}$ scale) from primary &amp; inner-skull currents</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dipole Orientation Sensitivity</strong></td>
+                    <td>Sensitive to <strong>both radial (gyri)</strong> and tangential dipoles; dominated by radial gyral crowns near scalp</td>
+                    <td>Sensitive <strong>primarily to tangential (sulcal)</strong> dipoles; radial dipoles produce $\mathbf{B} = \mathbf{0}$ in spherical heads</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Skull Conductivity &amp; Spatial Blur</strong></td>
+                    <td>Severely smeared laterally by poorly conductive skull ($\sigma_{\text{brain}} \gg \sigma_{\text{skull}}$); requires accurate 3-layer conductivity</td>
+                    <td>Magnetic permeability $\mu \approx \mu_0$ across all tissues — <strong>minimal skull distortion</strong>; only inner skull $S_3$ needed</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Reference Electrode Dependence</strong></td>
+                    <td>Intrinsic differential voltage; waveform polarity &amp; amplitude depend on reference (topography gradients remain invariant)</td>
+                    <td><strong>Reference-free</strong> absolute field/gradient measurement (magnetometers or planar/axial gradiometers)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Depth Sensitivity</strong></td>
+                    <td>Falls off with $1/r^2$ plus skull attenuation; captures broad deep/subcortical projections slightly better than planar MEG</td>
+                    <td>Rapid $1/r^2$ to $1/r^3$ decay with distance; deep center of sphere yields zero external $\mathbf{B}$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Instrumentation &amp; Shielding</strong></td>
+                    <td>Low cost, portable bedside/ambulatory monitoring; minimal RF shielding needed</td>
+                    <td>Magnetically shielded room (MSR) required; 4 K liquid-He SQUIDs or wearable room-temp OPMs</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 3: SIGNAL COLLECTION, HARDWARE & ACQUISITION PROCEDURE       -->
+      <!-- =================================================================== -->
+      <section class="module-card" id="mod-3" data-keywords="acquisition electrode ag/agcl impedance wet dry squid opm hyquid hybrid mri 10-20 montage unipolar bipolar referential average laplacian phase reversal adc nyquist bit quantization">
+        <div class="module-header">
+          <div class="module-header-left">
+            <div class="module-badge-row">
+              <span class="legend-chip chip-acq">Module 03 // Acquisition</span>
+              <span class="data-label">Transducers, Quantum Sensors, Montages &amp; Digitization</span>
+            </div>
+            <h2 class="module-title">Signal Collection, Hardware &amp; Acquisition Procedure</h2>
+            <p class="module-summary">
+              Converting ionic brain currents into digital bitstreams: reversible Ag/AgCl electrochemistry, superconducting &amp; atomic magnetometers, International 10–20 reformatting, and ADC Nyquist/quantization limits.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="toggleModule('mod-3', this)">Collapse</button>
+        </div>
+
+        <div class="module-body">
+          <div class="sub-grid-2">
+            <div class="prose-col">
+              <h3 class="subhead">EEG Electrode Physics &amp; Next-Gen MEG Quantum Sensors</h3>
+              <p>
+                In biological tissue, currents are carried by ions ($\text{Na}^+, \text{K}^+, \text{Cl}^-$), whereas electronic amplifiers conduct free electrons. Bridging this interface without distorting slow potentials requires <strong>reversible electrodes</strong> — typically chloride-treated silver cups (<strong>Ag/AgCl</strong>, 4–10 mm diameter; gold, platinum, or tin alternatives). Wet conductive gel establishes an electrochemical half-cell equilibrium. International clinical standards require contact impedance between <strong>$100\,\Omega$ and $5{,}000\,\Omega$</strong> (&lt; 100 $\Omega$ indicates a salt-bridge short circuit; &gt; 5 k$\Omega$ degrades Common-Mode Rejection Ratio [CMRR] and injects 50/60 Hz mains noise). Dry electrodes eliminate gel but exhibit higher contact impedance and motion vulnerability.
+              </p>
+              <div class="callout callout-acq">
+                <h4 class="microhead">MEG Quantum Sensing &amp; Hybrid MEG–ULF MRI</h4>
+                <p style="margin: 0;">
+                  Conventional whole-head MEG relies on low-$T_c$ <strong>SQUIDs</strong> cooled to 4 K in liquid helium, forcing a 2–3 cm thermal gap from the scalp. Emerging quantum sensors — <strong>Optically Pumped Magnetometers (OPMs)</strong>, high-$T_c$ SQUIDs, <strong>hyQUIDs</strong>, giant magnetoresistance, and diamond nitrogen-vacancy (NV) centers — sit directly on the scalp for higher SNR and wearable recording. Hybrid <strong>MEG–ULF MRI</strong> (100 $\mu\text{T}$ fields) co-registers anatomy and MEG in the exact same coordinate frame while enabling Current-Density Imaging (CDI) to measure patient-specific tissue conductivities.
+                </p>
+              </div>
+            </div>
+
+            <div class="prose-col">
+              <h3 class="subhead">Analog-to-Digital Pipeline &amp; Quantization Math</h3>
+              <p>
+                Every modern digital EEG system records each scalp electrode against a single system reference (e.g., an extra electrode midway between Cz and Pz) through differential instrumentation amplifiers with high CMRR, minimal analog band-pass bounds (anti-drift LFF + anti-aliasing HFF), and an Analog-to-Digital Converter (ADC — <strong>Successive-Approximation</strong> or oversampled <strong>Sigma-Delta</strong>).
+              </p>
+              <div class="equation-well">
+                $$f_{\text{Nyquist}} = \frac{f_s}{2}, \qquad \Delta V_{\text{LSB}} = \frac{V_{\text{max}} - V_{\text{min}}}{2^B - 1}, \qquad \text{SQNR}_{\text{dB}} \approx 6.02\,B + 1.76$$
+              </div>
+              <p>
+                As illustrated by Sinha (in Ebersole et al.), an 8-bit ADC ($2^8 - 1 = 255$ intervals) spanning $-5\text{ mV}$ to $+5\text{ mV}$ ($10\text{ mV}$ range) yields a coarse voltage step of $10\text{ mV} / 255 \approx 39.2\,\mu\text{V}$ — obliterating subtle $10\text{–}20\,\mu\text{V}$ cerebral rhythms. Modern clinical ADCs therefore use <strong>16-bit to 24-bit resolution</strong> ($0.15\,\mu\text{V}$ or finer) alongside sampling rates $\ge 256\text{–}1000\text{ Hz}$ after analog anti-aliasing low-pass filtering.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator 3A: 10-20 Montage & Polarity Reformatting Lab -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-acquisition);">Interactive Lab 03A // 10–20 System &amp; Digital Reformatting</div>
+                <h3 class="subhead" style="margin: 0;">Polarity Convention, Phase Reversal &amp; Montage Switcher</h3>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm" id="mtg-ref" aria-pressed="true" onclick="setMontage('referential')">Referential (Cz / Linked Ears)</button>
+                <button type="button" class="btn btn-sm" id="mtg-bip" aria-pressed="false" onclick="setMontage('bipolar')">Longitudinal Bipolar Chain</button>
+                <button type="button" class="btn btn-sm" id="mtg-car" aria-pressed="false" onclick="setMontage('car')">Common Average (CAR)</button>
+                <button type="button" class="btn btn-sm" id="mtg-lap" aria-pressed="false" onclick="setMontage('laplacian')">Surface Laplacian</button>
+              </div>
+            </div>
+
+            <div class="scalp-grid-wrap">
+              <div class="scalp-svg-box">
+                <svg id="scalp-1020-svg" viewBox="0 0 260 270" width="260" height="270" role="img" aria-label="Interactive International 10-20 Electrode Map">
+                  <!-- Head contour, nose, ears -->
+                  <polygon points="120,22 130,8 140,22" fill="none" stroke="var(--outline)" stroke-width="1.5"/>
+                  <ellipse cx="22" cy="140" rx="8" ry="22" fill="none" stroke="var(--outline)" stroke-width="1.5"/>
+                  <ellipse cx="238" cy="140" rx="8" ry="22" fill="none" stroke="var(--outline)" stroke-width="1.5"/>
+                  <circle cx="130" cy="140" r="108" fill="var(--surface-container-low)" stroke="var(--outline-strong, var(--outline))" stroke-width="1.8"/>
+                  <line x1="130" y1="32" x2="130" y2="248" stroke="var(--outline-variant)" stroke-dasharray="3 3"/>
+                  <line x1="22" y1="140" x2="238" y2="140" stroke="var(--outline-variant)" stroke-dasharray="3 3"/>
+                  <!-- Electrodes populated by JS -->
+                  <g id="scalp-electrodes-layer"></g>
+                </svg>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+                  <span class="data-label">Simulated Negative Spike Focus: <strong id="spike-focus-label" style="color: var(--accent-clinical);">T3</strong> (Click any electrode to move focus)</span>
+                </div>
+                <div class="canvas-well" style="min-height: 220px;">
+                  <canvas id="montage-canvas" style="height: 210px;"></canvas>
+                </div>
+                <p id="montage-explanation" style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+                  Referential montage ($E_i - \text{Ref}$): By clinical convention, when $E_1$ is more negative than $E_2$, the trace deflects <strong>upward</strong>. The electrode closest to the negative spike shows the tallest upward peak; changing the reference shifts the "sea level" baseline without altering spatial voltage gradients.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator 3B: ADC Quantization & Nyquist Aliasing -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-acquisition);">Interactive Lab 03B // Digitization Physics</div>
+                <h3 class="subhead" style="margin: 0;">ADC Bit-Depth Quantization &amp; Nyquist Aliasing Explorer</h3>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="control-group">
+                <label for="adc-fs-slider" class="field-label">Sampling Rate f_s (Hz): <span id="adc-fs-val">100</span> Hz</label>
+                <input type="range" id="adc-fs-slider" min="20" max="250" value="100" oninput="updateAdcFs(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="adc-dsig-slider" class="field-label">Input Signal Freq f_sig (Hz): <span id="adc-fsig-val">22</span> Hz</label>
+                <input type="range" id="adc-dsig-slider" min="5" max="120" value="22" oninput="updateAdcFsig(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="adc-bits-select" class="field-label">ADC Resolution (Span = 10 mV)</label>
+                <select id="adc-bits-select" onchange="updateAdcBits(this.value)">
+                  <option value="8">8-bit (255 levels, 39.2 &mu;V step)</option>
+                  <option value="12">12-bit (4,095 levels, 2.44 &mu;V step)</option>
+                  <option value="16" selected>16-bit (65,535 levels, 0.15 &mu;V step)</option>
+                  <option value="24">24-bit (16.7M levels, 0.6 nV step)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="canvas-well" style="min-height: 220px;">
+              <canvas id="adc-canvas" style="height: 210px;"></canvas>
+            </div>
+
+            <div class="readout-strip">
+              <div class="readout-cell">
+                <div class="data-label">Nyquist Limit (f_s / 2)</div>
+                <div class="readout-val" id="adc-nyquist-out">50.0 Hz</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Apparent Digitized Freq</div>
+                <div class="readout-val" id="adc-alias-out">22.0 Hz (Clean)</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">LSB Step (&Delta;V)</div>
+                <div class="readout-val" id="adc-lsb-out">0.153 &mu;V</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Theoretical SQNR</div>
+                <div class="readout-val" id="adc-sqnr-out">98.1 dB</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 4: PREPROCESSING, CONDITIONING & ARTIFACT REMOVAL            -->
+      <!-- =================================================================== -->
+      <section class="module-card" id="mod-4" data-keywords="preprocessing artifact eog blink saccade emg muscle ecg line noise 50hz 60hz electrode pop motion filter fir iir zero-phase filtfilt ringing ica fastica infomax pca whitening ssp signal-space projection asr muca">
+        <div class="module-header">
+          <div class="module-header-left">
+            <div class="module-badge-row">
+              <span class="legend-chip chip-dsp">Module 04 // Signal Processing</span>
+              <span class="data-label">Artifact Taxonomy, Digital Filtering &amp; Blind Source Separation</span>
+            </div>
+            <h2 class="module-title">Preprocessing, Conditioning &amp; Artifact Removal</h2>
+            <p class="module-summary">
+              Separating microvolt cortical sources from millivolt ocular dipoles, broadband myogenic bursts, cardiac fields, and mains interference using zero-phase filtering, Signal-Space Projection (SSP), and Independent Component Analysis (ICA).
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="toggleModule('mod-4', this)">Collapse</button>
+        </div>
+
+        <div class="module-body">
+          <!-- Artifact Taxonomy Table -->
+          <div>
+            <h3 class="subhead">Physiological &amp; Technical Artifact Signatures</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Artifact Source</th>
+                    <th>Time-Domain Morphology</th>
+                    <th>Spectral Band</th>
+                    <th>Spatial Topography</th>
+                    <th>Recommended Mitigation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>EOG (Blinks &amp; Saccades)</strong></td>
+                    <td>Slow high-amplitude monophasic deflections (blinks) or step shifts (saccades)</td>
+                    <td class="num">0.2 – 5 Hz</td>
+                    <td>Steep frontal pole gradient (Fp1/Fp2 max), decaying posteriorly</td>
+                    <td>ICA spatial filtration (largest vertical/horizontal EOG components) or EOG regression</td>
+                  </tr>
+                  <tr>
+                    <td><strong>EMG (Craniofacial Muscle)</strong></td>
+                    <td>Dense high-frequency spiky bursts (&mu;V&sup2; broadband power)</td>
+                    <td class="num">20 – 200+ Hz</td>
+                    <td>Temporal/frontalis/occipital edges (T3, T4, F7, F8)</td>
+                    <td>ICA component rejection, Laplacian spatial filter, or HFF attenuation (caution: overlaps gamma)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ECG (Cardiac Field)</strong></td>
+                    <td>Periodic QRS complexes (~1–1.5 Hz) phase-locked across channels</td>
+                    <td class="num">1 – 25 Hz</td>
+                    <td>Widespread dipolar gradient across scalp &amp; MEG gradiometers</td>
+                    <td>ICA separation, SSP empty-room/cardiac subspace projection, or QRS template subtraction</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Mains Line Noise</strong></td>
+                    <td>Stationary sinusoidal carrier + odd harmonics</td>
+                    <td class="num">50 / 60 Hz</td>
+                    <td>Uniform or impedance-imbalanced channels</td>
+                    <td>Zero-phase Notch / ZapLine / regression; avoid harsh notch if analyzing 40–70 Hz gamma</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Electrode Pops &amp; Motion Drift</strong></td>
+                    <td>Abrupt vertical step spikes (pops) or sub-0.5 Hz baseline wander</td>
+                    <td class="num">&lt; 0.5 Hz / Broadband</td>
+                    <td>Single-channel localized (pops) or distributed (cable sway)</td>
+                    <td>Channel interpolation, ASR (Artifact Subspace Reconstruction), high-pass LFF &ge; 0.5–1 Hz</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sub-grid-2">
+            <div class="prose-col">
+              <h3 class="subhead">Digital Filtering: FIR vs. IIR &amp; Phase Distortion</h3>
+              <p>
+                Post-hoc digital filtering replaces rigid analog filters. <strong>Finite Impulse Response (FIR)</strong> filters are inherently stable and achieve exact <strong>linear phase</strong> (constant group delay across frequencies) when symmetric, whereas <strong>Infinite Impulse Response (IIR)</strong> filters (Butterworth, Chebyshev) achieve steep roll-offs with lower computational order at the cost of nonlinear phase delay. Applying forward-backward filtering (<code>filtfilt</code>) squares the magnitude response and yields exact <strong>zero-phase distortion</strong>, preserving ERP peak latencies.
+              </p>
+              <div class="callout callout-dsp">
+                <h4 class="microhead">Filter Trade-offs, Ringing &amp; Epoch Windowing</h4>
+                <p style="margin: 0;">
+                  Excessively steep high-pass or notch cutoffs introduce Gibbs <strong>ringing artifacts</strong> around sharp epileptiform spikes or step-function boundaries and attenuate slow P300/CNV ERPs. Standard clinical review commonly applies LFF = 1 Hz, HFF = 70 Hz (with 0.1–15 Hz for PSG respiration). Always filter continuous data before segmenting to prevent edge distortion.
+                </p>
+              </div>
+            </div>
+
+            <div class="prose-col">
+              <h3 class="subhead">Blind Source Separation: PCA Whitening, FastICA &amp; SSP</h3>
+              <p>
+                <strong>Signal-Space Projection (SSP)</strong> removes artifacts whose spatial topography vector $\mathbf{u}$ is known by projecting data onto the orthogonal complement $\mathbf{P}_\perp = \mathbf{I} - \mathbf{u}\mathbf{u}^T$, reducing signal rank by one dimension per artifact subspace. <strong>Artifact Subspace Reconstruction (ASR)</strong> applies a sliding-window PCA decomposition and reconstructs high-variance burst components exceeding calibration thresholds using clean reference covariance.
+              </p>
+              <p>
+                <strong>Independent Component Analysis (ICA — FastICA, Infomax)</strong> solves blind source separation $\mathbf{Y} = \mathbf{A}\mathbf{S}$ without prior topographies by assuming statistically independent, <strong>non-Gaussian</strong>, and generally non-orthogonal underlying sources. After centering and PCA whitening ($\mathbf{X} = \mathbf{W}\mathbf{S}$ with $N^{-1}\mathbf{S}\mathbf{S}^T = \mathbf{I}$), FastICA maximizes negentropy $J$ via fixed-point updates and symmetric orthogonalization (Ilmoniemi &amp; Sarvas):
+              </p>
+              <div class="equation-well">
+                $$\mathbf{u}_j^{\text{new}} = \frac{1}{N}\sum_{i=1}^N G'\!\big(\mathbf{u}_j^T\mathbf{X}(:,i)\big)\mathbf{X}(:,i) - \alpha_j\mathbf{u}_j, \qquad \mathbf{W}_{\text{new}} = \mathbf{W}(\mathbf{W}^T\mathbf{W})^{-1/2}$$
+              </div>
+              <p>
+                For nonstationary multi-trial evoked data $\mathbf{X}_{3\text{D}}$, standard ICA fails unless preprocessed via concatenation, trial-averaging, or <strong>mean-subtraction</strong> ($\mathbf{S}_{3\text{Dms}}(:,:,k) = \mathbf{S}_{3\text{D}}(:,:,k) - \mathbf{S}_{\text{ave}}$), or replaced by <strong>MUCA</strong> exploiting momentary uncorrelatedness.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator 4: PCA vs FastICA & Spatial Filtration -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-dsp);">Interactive Lab 04 // Blind Source Separation (Kropotov Fig. 8.16 &amp; FastICA)</div>
+                <h3 class="subhead" style="margin: 0;">PCA Orthogonal Axes vs. FastICA Non-Orthogonal Unmixing</h3>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm" id="ica-btn-show-pca" aria-pressed="true" onclick="toggleIcaOverlay('pca')">Show PCA Axes</button>
+                <button type="button" class="btn btn-sm" id="ica-btn-show-ica" aria-pressed="true" onclick="toggleIcaOverlay('ica')">Show FastICA Axes</button>
+                <button type="button" class="btn btn-sm btn-primary" id="ica-btn-remove-eog" onclick="toggleEogRemoval()">Remove EOG Component: OFF</button>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="control-group">
+                <label for="ica-angle-slider" class="field-label">Source Mixing Skew (&Delta;&phi;): <span id="ica-angle-val">32</span>&deg; (Non-Orthogonal)</label>
+                <input type="range" id="ica-angle-slider" min="15" max="85" value="32" oninput="updateIcaSkew(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="ica-blink-slider" class="field-label">EOG Blink Amplitude (mV-scale): <span id="ica-blink-val">2.4</span>&times;</label>
+                <input type="range" id="ica-blink-slider" min="5" max="40" value="24" oninput="updateIcaBlink(this.value)">
+              </div>
+            </div>
+
+            <div class="sub-grid-2">
+              <div class="canvas-well" style="min-height: 250px;">
+                <canvas id="ica-scatter-canvas" style="height: 240px;"></canvas>
+              </div>
+              <div class="canvas-well" style="min-height: 250px;">
+                <canvas id="ica-trace-canvas" style="height: 240px;"></canvas>
+              </div>
+            </div>
+
+            <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+              <strong>Left (2D Sensor Space $X_1\text{–}X_2$):</strong> Two independent non-Gaussian sources (cortical alpha + sparse ocular blink) mixed at a non-orthogonal angle. PCA enforces orthogonal variance axes and leaves the two sources entangled; FastICA aligns directly with the sparse distribution edges. <strong>Right:</strong> Raw frontal EEG vs. spatially filtered EEG after subtracting the reconstructed EOG topography $\mathbf{a}_{\text{EOG}}\,\mathbf{s}_{\text{EOG}}$.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 5: CORE SIGNAL ANALYSIS, FEATURE EXTRACTION & PATTERN        -->
+      <!-- =================================================================== -->
+      <section class="module-card" id="mod-5" data-keywords="time domain frequency wavelet stft cwt dwt udwt hjorth moments erp erd ers fft welch psd multitaper windowing hanning blackman leakage ar arma morlet daubechies emd hilbert nonlinear lyapunov entropy phase space visibility graph">
+        <div class="module-header">
+          <div class="module-header-left">
+            <div class="module-badge-row">
+              <span class="legend-chip chip-dsp">Module 05 // Signal Processing</span>
+              <span class="data-label">Time, Frequency, Time-Frequency &amp; Nonlinear Dynamics</span>
+            </div>
+            <h2 class="module-title">Core Signal Analysis, Feature Extraction &amp; Pattern Discovery</h2>
+            <p class="module-summary">
+              Extracting quantitative biomarkers from nonstationary, stochastic brain signals across four complementary domains — from Hjorth mobility and Welch spectral estimates to Morlet/Daubechies wavelets and nonlinear complexity metrics.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="toggleModule('mod-5', this)">Collapse</button>
+        </div>
+
+        <div class="module-body">
+          <!-- Sub-tabs inside Module 5 for clean density -->
+          <div class="subtab-bar" role="tablist" aria-label="Module 5 Analysis Domains">
+            <button type="button" class="subtab-btn active" role="tab" aria-selected="true" onclick="switchMod5Tab('m5-time', this)">1. Time-Domain &amp; ERPs</button>
+            <button type="button" class="subtab-btn" role="tab" aria-selected="false" onclick="switchMod5Tab('m5-freq', this)">2. Frequency-Domain &amp; AR</button>
+            <button type="button" class="subtab-btn" role="tab" aria-selected="false" onclick="switchMod5Tab('m5-tf', this)">3. Time-Frequency &amp; Wavelets</button>
+            <button type="button" class="subtab-btn" role="tab" aria-selected="false" onclick="switchMod5Tab('m5-nonlin', this)">4. Nonlinear &amp; Entropy</button>
+          </div>
+
+          <!-- Tab 1: Time-Domain -->
+          <div class="subtab-panel active" id="m5-time">
+            <div class="sub-grid-2">
+              <div class="prose-col">
+                <h3 class="subhead">Quasi-Stationary Segmentation, Moments &amp; Hjorth Descriptors</h3>
+                <p>
+                  Because EEG is inherently <strong>nonstationary and stochastic</strong>, long recordings are segmented into short quasi-stationary windows ($N_1, N_2, \dots, N_k$) before feature extraction (Siuly, Li &amp; Zhang). Within each window or cross-correlation sequence, discriminative classifiers use hierarchical statistical feature sets:
+                </p>
+                <ul>
+                  <li><strong>2-Feature Set:</strong> Mean ($\mu$) and Standard Deviation ($\sigma$).</li>
+                  <li><strong>4-Feature Set:</strong> Adds Skewness (asymmetry) and Kurtosis (peakedness relative to Gaussian).</li>
+                  <li><strong>6-Feature Set:</strong> Adds Maximum and Minimum (non-parametric amplitude range).</li>
+                </ul>
+                <p>
+                  <strong>Hjorth Parameters</strong> summarize time-domain variance and spectral curvature directly in the time domain without a Fourier transform: <strong>Activity</strong> = $\text{var}(x)$, <strong>Mobility</strong> = $\sqrt{\text{var}(x')/\text{var}(x)}$ (mean frequency proxy), and <strong>Complexity</strong> = $\text{Mobility}(x')/\text{Mobility}(x)$ (bandwidth deviation from a pure sine wave).
+                </p>
+              </div>
+              <div class="prose-col">
+                <h3 class="subhead">ERP Averaging, Baseline Correction &amp; ERD/ERS</h3>
+                <p>
+                  Single-trial ERPs are buried under spontaneous background rhythms. After subtracting a pre-stimulus baseline window (e.g., $-200\text{ to }0\text{ ms}$) to remove slow DC offsets, averaging $N_{\text{tr}}$ time-locked trials preserves deterministic ERP components (amplitude, latency) while attenuating uncorrelated background noise by $1/\sqrt{N_{\text{tr}}}$.
+                </p>
+                <p>
+                  However, non-phase-locked oscillatory responses (induced bursts such as $6.8\text{ Hz}$ frontal midline theta or sensorimotor mu desynchronization) cancel in time-domain ERP averages. They are recovered by computing trial-by-trial band power $P_i$ relative to a baseline reference $P_b$ using <strong>Event-Related Desynchronization / Synchronization (ERD/ERS)</strong> (Kropotov):
+                </p>
+                <div class="equation-well">
+                  $$\text{ERD}_i = \frac{P_i - P_b}{P_b} \times 100\%$$
+                </div>
+                <p style="font-size: 0.875rem; color: var(--on-surface-variant);">
+                  Negative values denote power suppression (ERD, active cortical engagement); positive values denote synchronization (ERS, e.g., post-movement beta rebound).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Frequency-Domain -->
+          <div class="subtab-panel" id="m5-freq">
+            <div class="sub-grid-2">
+              <div class="prose-col">
+                <h3 class="subhead">DFT, Welch PSD, Multitaper &amp; Spectral Leakage</h3>
+                <p>
+                  The Discrete Fourier Transform (DFT, computed efficiently via Cooley–Tukey FFT) decomposes an $N$-sample signal into global sinusoidal components (Fugal):
+                </p>
+                <div class="equation-well">
+                  $$X_k = \sum_{n=0}^{N-1} x_n \cos\!\left(\frac{2\pi n k}{N}\right) - j \sum_{n=0}^{N-1} x_n \sin\!\left(\frac{2\pi n k}{N}\right)$$
+                </div>
+                <p>
+                  Slicing continuous EEG (e.g., 3 min into forty-five 4-s epochs) introduces sharp rectangular discontinuities at epoch boundaries, spilling energy into adjacent bins (<strong>spectral leakage</strong>). Multiplying each epoch by a smooth taper — <strong>Triangular</strong>, <strong>Hanning</strong>, or <strong>Blackman</strong> window — forces endpoints to zero and suppresses sidelobe leakage. <strong>Welch’s method</strong> averages modified periodograms across overlapping windowed segments to reduce variance; <strong>multitaper</strong> PSD uses orthogonal Slepian (DPSS) tapers for optimal bias-variance trade-off.
+                </p>
+              </div>
+              <div class="prose-col">
+                <h3 class="subhead">Parametric AR / ARMA Spectral Estimation</h3>
+                <p>
+                  Unlike non-parametric FFT, autoregressive (AR) and ARMA models treat EEG as white noise $e[n]$ filtered by an all-pole (or pole-zero) recursive filter of order $p$:
+                </p>
+                <div class="equation-well">
+                  $$x[n] = -\sum_{k=1}^{p} a_k x[n-k] + e[n], \qquad P_{\text{AR}}(f) = \frac{\sigma_e^2}{\left|1 + \sum_{k=1}^p a_k e^{-j2\pi f k / f_s}\right|^2}$$
+                </div>
+                <p>
+                  Parametric spectra offer sharper frequency resolution on short segments without windowing sidelobes, provided model order $p$ is carefully chosen (e.g., via Akaike Information Criterion) — as Siuly et al. warn, poor order selection yields unstable or spurious peaks on small datasets.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Time-Frequency & Wavelets -->
+          <div class="subtab-panel" id="m5-tf">
+            <div class="sub-grid-2">
+              <div class="prose-col">
+                <h3 class="subhead">STFT Uncertainty vs. Continuous Wavelet Transform</h3>
+                <p>
+                  Because Fourier sinusoids span infinite time, FFT hides <em>when</em> a transient burst occurs. Gabor’s <strong>Short-Time Fourier Transform (STFT)</strong> slides a fixed-width window $w(t-\tau)$ across the signal, imposing the immutable <strong>Heisenberg–Gabor uncertainty limit</strong>:
+                </p>
+                <div class="equation-well">
+                  $$\Delta t \cdot \Delta f \ge \frac{1}{4\pi}$$
+                </div>
+                <p>
+                  Narrow windows capture sharp millisecond spikes ($\Delta t$ small) but blur low-frequency delta/theta bands ($\Delta f$ large). The <strong>Continuous Wavelet Transform (CWT)</strong> replaces constant-width sinusoids with finite-duration, zero-mean oscillating <em>wavelets</em> $\psi((t-b)/a)$ (such as <strong>Morlet</strong> or <strong>Mexican hat</strong>) that compress at high frequencies (small scale $a$) for crisp time resolution and stretch at low frequencies (large scale $a$) for fine frequency resolution.
+                </p>
+              </div>
+              <div class="prose-col">
+                <h3 class="subhead">DWT Filter Banks, UDWT &amp; Hilbert/EMD</h3>
+                <p>
+                  In digital computers, the <strong>Discrete Wavelet Transform (DWT)</strong> passes signal $S$ through quadrature mirror lowpass ($L$) and highpass ($H$) filters (e.g., Haar or <strong>Daubechies Db4</strong>, whose halfband filters $P_{\text{lp}}, P_{\text{hp}}$ are symmetric around $0.5$ Nyquist) followed by $\downarrow 2$ downsampling to produce <strong>approximation ($cA_1$)</strong> and <strong>detail ($cD_1$)</strong> coefficients (Fugal). Reconstruction uses dual filters ($L', H'$) and $\uparrow 2$ upsampling. To eliminate downsampling shift-variance and aliasing, the <strong>Undecimated DWT (UDWT)</strong> omits $\downarrow 2$.
+                </p>
+                <p>
+                  For nonlinear/nonstationary sweeps, <strong>Empirical Mode Decomposition (EMD)</strong> sifts the signal into data-driven Intrinsic Mode Functions (IMFs), and the <strong>Hilbert Transform</strong> yields analytic amplitude $A(t)$ and instantaneous phase $\phi(t)$ for phase-amplitude coupling.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: Nonlinear & Entropy -->
+          <div class="subtab-panel" id="m5-nonlin">
+            <div class="sub-grid-2">
+              <div class="prose-col">
+                <h3 class="subhead">Phase-Space Reconstruction, Lyapunov &amp; Correlation Dimension</h3>
+                <p>
+                  Cortical networks are nonlinear dynamical systems whose state trajectory can be reconstructed from a scalar single-channel time series $x(t)$ via Takens time-delay embedding $\mathbf{v}(t) = [x(t), x(t+\tau), \dots, x(t+(m-1)\tau)]^T$ with lag $\tau$ and embedding dimension $m$.
+                </p>
+                <ul>
+                  <li><strong>Largest Lyapunov Exponent ($\lambda_1$):</strong> Measures the exponential divergence rate $\|\delta\mathbf{v}(t)\| \approx \|\delta\mathbf{v}(0)\|e^{\lambda_1 t}$ of nearby phase-space trajectories ($\lambda_1 &gt; 0$ indicates deterministic chaos/ictal complexity shifts).</li>
+                  <li><strong>Correlation Dimension ($D_2$):</strong> Quantifies the fractal dimensionality of the attractor from the scaling exponent of point-pair correlation sums $C(r) \propto r^{D_2}$ (dropping during synchronous 3 Hz seizures or deep slow-wave sleep).</li>
+                </ul>
+              </div>
+              <div class="prose-col">
+                <h3 class="subhead">Information-Theoretic Complexity &amp; Visibility Graphs</h3>
+                <p>
+                  Entropy metrics quantify unpredictability across time, spectrum, and multi-resolution wavelet scales (Siuly et al.):
+                </p>
+                <ul>
+                  <li><strong>Sample Entropy ($\text{SampEn}$):</strong> Negative natural logarithm of the conditional probability that two $m$-point template vectors within tolerance $r$ remain within $r$ at length $m+1$ (excluding self-matches).</li>
+                  <li><strong>Spectral &amp; Wavelet Entropy:</strong> Shannon entropy $-\sum p_k \ln p_k$ evaluated over normalized PSD bins ($p_k = P(f_k)/\sum P$) or normalized wavelet subband energies ($E_j / E_{\text{total}}$) — collapsing toward zero during monomorphic rhythmic discharges.</li>
+                  <li><strong>Visibility Graph:</strong> Maps time-series samples into complex network nodes connected whenever an unobstructed line-of-sight exists between amplitude peaks, converting temporal dynamics into graph degree distributions.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator 5: Spectral Leakage & Time-Frequency Analyzer -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-dsp);">Interactive Lab 05 // Nonstationary Time-Frequency Workbench</div>
+                <h3 class="subhead" style="margin: 0;">Windowed FFT Leakage vs. Morlet CWT Scalogram</h3>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm" id="tf-win-rect" aria-pressed="false" onclick="setTfWindow('rect')">Rectangular Window</button>
+                <button type="button" class="btn btn-sm" id="tf-win-hann" aria-pressed="true" onclick="setTfWindow('hann')">Hanning Window</button>
+                <button type="button" class="btn btn-sm" id="tf-win-black" aria-pressed="false" onclick="setTfWindow('blackman')">Blackman Window</button>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="control-group">
+                <label for="tf-alpha-slider" class="field-label">Alpha Spindle Freq (Hz): <span id="tf-alpha-val">10.5</span> Hz</label>
+                <input type="range" id="tf-alpha-slider" min="8" max="13" step="0.5" value="10.5" oninput="updateTfAlpha(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="tf-gamma-slider" class="field-label">Transient Gamma Burst (Hz): <span id="tf-gamma-val">40</span> Hz</label>
+                <input type="range" id="tf-gamma-slider" min="25" max="60" step="1" value="40" oninput="updateTfGamma(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="tf-burst-slider" class="field-label">Burst Onset Time (s): <span id="tf-burst-val">1.20</span> s</label>
+                <input type="range" id="tf-burst-slider" min="40" max="160" value="120" oninput="updateTfBurst(this.value)">
+              </div>
+            </div>
+
+            <div class="sub-grid-2">
+              <div class="canvas-well" style="min-height: 240px;">
+                <canvas id="tf-psd-canvas" style="height: 230px;"></canvas>
+              </div>
+              <div class="canvas-well" style="min-height: 240px;">
+                <canvas id="tf-cwt-canvas" style="height: 230px;"></canvas>
+              </div>
+            </div>
+            <p style="margin: 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+              <strong>Left (Windowed FFT Power Spectrum):</strong> Notice how a non-integer-cycle sinusoid leaks energy across neighboring bins under a Rectangular window, while Hanning/Blackman tapers suppress sidelobes — yet FFT loses all timing information about the brief gamma burst. <strong>Right (Morlet Wavelet Scalogram):</strong> Preserves simultaneous frequency localization at 10.5 Hz and millisecond-accurate onset of the transient gamma burst.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 6: FORWARD/INVERSE SOURCE LOCALIZATION & CONNECTIVITY        -->
+      <!-- =================================================================== -->
+      <section class="module-card" id="mod-6" data-keywords="source localization inverse problem ill-posed lead field matrix topography dipole fitting minimum norm loreta s-loreta beamformer rap array gain vector beamformer connectivity coherence plv phase locking value cross-correlation muca ajd">
+        <div class="module-header">
+          <div class="module-header-left">
+            <div class="module-badge-row">
+              <span class="legend-chip chip-src">Module 06 // Source Localization</span>
+              <span class="data-label">Inverse Solvers, Spatial Filters &amp; Functional Connectivity</span>
+            </div>
+            <h2 class="module-title">Forward/Inverse Source Localization &amp; Connectivity</h2>
+            <p class="module-summary">
+              Inverting the ill-posed sensor equation $\mathbf{Y} = \mathbf{A}\mathbf{S} + \boldsymbol{\varepsilon}$ via Equivalent Current Dipoles, distributed s-LORETA tomography, RAP spatial beamformers, and MUCA/PLV network coupling.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="toggleModule('mod-6', this)">Collapse</button>
+        </div>
+
+        <div class="module-body">
+          <div class="sub-grid-2">
+            <div class="prose-col">
+              <h3 class="subhead">Lead-Field Matrices &amp; Why the Inverse Problem Is Ill-Posed</h3>
+              <p>
+                Given an anatomical ROI grid computed by BEM/FEM, each source location $\mathbf{p}$ has a local $m \times 3$ <strong>lead-field matrix</strong> $\mathbf{L}(\mathbf{p}) = [\mathbf{l}_x, \mathbf{l}_y, \mathbf{l}_z]$ mapping unit orthogonal dipoles to $m$ sensors, yielding topography $\mathbf{l}(\mathbf{p}, \boldsymbol{\eta}) = \mathbf{L}(\mathbf{p})\boldsymbol{\eta}$ (Ilmoniemi &amp; Sarvas).
+              </p>
+              <p>
+                Reconstructing thousands of unknown cortical sources $\mathbf{X}$ from at most a few hundred sensors $\mathbf{Y}$ is fundamentally <strong>ill-posed</strong> (underdetermined &amp; non-unique: Helmholtz showed infinitely many silent internal current distributions produce zero external field, and small sensor noise causes huge source instabilities). Solvers must impose biophysical priors:
+              </p>
+              <ul>
+                <li><strong>Equivalent Current Dipole (ECD):</strong> Fits a small number $n$ of point dipoles $(\mathbf{p}_j, \mathbf{q}_j)$ by nonlinear least-squares; clinically useful when sources span $10\text{–}30\text{ cm}^2$, though point approximations underestimate cortical extent.</li>
+                <li><strong>Distributed Minimum-Norm / LORETA / s-LORETA:</strong> Solves for continuous cortical current density with minimum $L_2$ energy + spatial Laplacian smoothness (LORETA) or standardized variance normalization (<strong>s-LORETA</strong>, achieving zero dipole-localization bias in noiseless single-source settings).</li>
+              </ul>
+            </div>
+
+            <div class="prose-col">
+              <h3 class="subhead">Beamformers (AG, RAP) &amp; Connectivity (Coherence, PLV, MUCA)</h3>
+              <p>
+                Instead of fitting all sources simultaneously, <strong>spatial beamformers</strong> scan each ROI point $\mathbf{p}$ with a spatial filter tuned to pass unit gain from $\mathbf{l}(\mathbf{p})$ while minimizing total data variance $\mathbf{C} = \mathbf{Y}\mathbf{Y}^T$ (suppressing interfering sources):
+              </p>
+              <div class="equation-well">
+                $$\mathbf{Q}_k \mathbf{Y} = \mathbf{Q}_k \mathbf{A}\mathbf{S} + \mathbf{Q}_k \boldsymbol{\varepsilon}, \qquad \mathbf{C}_k = \mathbf{Q}_k \mathbf{C} \mathbf{Q}_k$$
+              </div>
+              <p>
+                In the <strong>RAP (Recursively Applied and Projected) beamformer</strong>, once a dominant dipole is localized, projector $\mathbf{Q}_k$ nulls its topography and iterates on transformed covariance $\mathbf{C}_k$. <strong>Array Gain (AG)</strong> localizers normalize lead-field norms to counter depth bias, though classic beamformers degrade when two distant dipoles are highly correlated.
+              </p>
+              <p>
+                <strong>Functional Connectivity &amp; MUCA:</strong> Beyond localization, <strong>Coherence</strong> measures frequency-band linear phase-amplitude coupling; <strong>Phase Locking Value (PLV)</strong> isolates pure inter-regional phase synchrony (sensitive to reference and electrode shifts); and <strong>MUCA</strong> recovers nonstationary multi-trial sources via Approximate Joint Diagonalization (AJD) of Momentary Covariance Matrices (MCMs).
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Simulator 6: Inverse Solver Comparison -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-source);">Interactive Lab 06 // Ill-Posed Inverse Reconstruction</div>
+                <h3 class="subhead" style="margin: 0;">Dipole Ground Truth vs. s-LORETA Blur vs. Beamformer Peak</h3>
+              </div>
+              <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm" id="inv-mode-sloreta" aria-pressed="true" onclick="setInvSolver('sloreta')">s-LORETA (Distributed)</button>
+                <button type="button" class="btn btn-sm" id="inv-mode-beam" aria-pressed="false" onclick="setInvSolver('beamformer')">LCMV / RAP Beamformer</button>
+                <button type="button" class="btn btn-sm" id="inv-mode-ecd" aria-pressed="false" onclick="setInvSolver('ecd')">Single ECD Fit</button>
+              </div>
+            </div>
+
+            <div class="lab-controls">
+              <div class="control-group">
+                <label for="inv-sep-slider" class="field-label">Dual-Dipole Separation: <span id="inv-sep-val">55</span> mm</label>
+                <input type="range" id="inv-sep-slider" min="15" max="90" value="55" oninput="updateInvSep(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="inv-corr-slider" class="field-label">Inter-Source Correlation (&rho;): <span id="inv-corr-val">0.15</span></label>
+                <input type="range" id="inv-corr-slider" min="0" max="95" value="15" oninput="updateInvCorr(this.value)">
+              </div>
+              <div class="control-group">
+                <label for="inv-snr-slider" class="field-label">Sensor SNR (dB): <span id="inv-snr-val">18</span> dB</label>
+                <input type="range" id="inv-snr-slider" min="3" max="30" value="18" oninput="updateInvSnr(this.value)">
+              </div>
+            </div>
+
+            <div class="canvas-well" style="min-height: 250px;">
+              <canvas id="inv-canvas" style="height: 240px;"></canvas>
+            </div>
+
+            <div class="readout-strip">
+              <div class="readout-cell">
+                <div class="data-label">Active Inverse Method</div>
+                <div class="readout-val" id="inv-method-out">s-LORETA</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Two-Source Resolvability</div>
+                <div class="readout-val" id="inv-res-out">Distinct Peaks</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Correlation Artifact Risk</div>
+                <div class="readout-val" id="inv-corr-risk-out">Low</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- MODULE 7: CLINICAL DIAGNOSTICS, SLEEP & BCI PIPELINES               -->
+      <!-- =================================================================== -->
+      <section class="module-card" id="mod-7" data-keywords="clinical epilepsy seizure lpd burst suppression anoxic encephalopathy jme gtcs evoked potential vep fvep sep mep baep iom cea dhca aeeg polysomnography psg plms apnea central obstructive mixed bci motor imagery ls-svm p300 oddball neurofeedback qeeg">
+        <div class="module-header">
+          <div class="module-header-left">
+            <div class="module-badge-row">
+              <span class="legend-chip chip-cli">Module 07 // Clinical &amp; BCI</span>
+              <span class="data-label">Epilepsy, Neurocritical Care, IOM, Polysomnography &amp; Brain-Computer Interfaces</span>
+            </div>
+            <h2 class="module-title">Clinical Diagnostics, Sleep &amp; BCI Pipelines</h2>
+            <p class="module-summary">
+              Translating quantitative electrophysiology into bedside prognostication, intraoperative neuroprotection, sleep-apnea phenotyping, and high-accuracy motor-imagery Brain-Computer Interfaces.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="toggleModule('mod-7', this)">Collapse</button>
+        </div>
+
+        <div class="module-body">
+          <div class="sub-grid-2">
+            <div class="prose-col">
+              <h3 class="subhead">Epilepsy, Seizure Propagation &amp; Anoxic Prognosis</h3>
+              <p>
+                Scalp epileptiform spikes typically require a $10\text{–}30\text{ cm}^2$ cortical generator; consequently, mesial temporal seizures often show low-voltage fast intracranial onset that recruits surrounding cortex and appears on scalp EEG only after a <strong>delay of tens of seconds</strong> (or spreads via white matter to cause false lateralization). Classic ictal/interictal signatures include:
+              </p>
+              <ul>
+                <li><strong>3 Hz Spike-and-Wave / JME:</strong> Typical absence shows 3 Hz generalized spike-wave; Juvenile Myoclonic Epilepsy exhibits irregular polyspike-and-wave complexes; GTCS begins with low-voltage $20\text{–}40\text{ Hz}$ tonic activity.</li>
+                <li><strong>LPDs &amp; Focal Slowing:</strong> Lateralized Periodic Discharges (e.g., occipital infarct) and localized arrhythmic/rhythmic delta slowing signal acute structural injury.</li>
+                <li><strong>Anoxic Encephalopathy Triad:</strong> <em>Burst suppression</em>, <em>generalized suppression ($\le 20\,\mu\text{V}$)</em>, and <em>epileptiform discharges on a flat background</em> carry a ~3% false-positive rate for poor outcome; postanoxic <strong>myoclonic status epilepticus</strong> within 24 h carries grave prognosis.</li>
+                <li><strong>Quantitative CEEG:</strong> <em>aEEG</em> (rectified, smoothed, time-compressed) achieves ~88% sensitivity for prolonged neonatal seizures (&gt;58 s) vs. 40% for brief seizures; envelope trends track 2–6 Hz median power.</li>
+              </ul>
+            </div>
+
+            <div class="prose-col">
+              <h3 class="subhead">Evoked Potentials, IOM &amp; Polysomnography (PSG)</h3>
+              <p>
+                Multimodal <strong>Evoked Potentials</strong> interrogate tract integrity in real time:
+              </p>
+              <ul>
+                <li><strong>FVEP:</strong> Occipital $P_1$ peak at $50\text{–}100\text{ ms}$ flanked by $N_1, N_2$ (scored present/absent due to high inter-subject variance).</li>
+                <li><strong>SEP &amp; MEP:</strong> Median/ulnar/tibial nerve stimulation probes dorsal column sensory tracts ($30\text{–}50\text{ ms}$); transcranial MEPs directly monitor anterior/lateral corticospinal motor pathways so motor injury is not missed.</li>
+                <li><strong>BAEP (Waves I–V):</strong> Inadequate ear stimulation causes early Wave I prolongation/loss; CN VIII surgical traction preserves Wave I while losing downstream waves.</li>
+                <li><strong>Carotid Endarterectomy (CEA) Criteria:</strong> <em>Moderate ischemia</em> = 50% attenuation of fast activity + delta &gt; 1 Hz; <em>Major ischemia</em> = 75% attenuation of all activity or 100% increase in delta &lt; 1 Hz. Deep Hypothermic Circulatory Arrest (DHCA, e.g., $29.1^\circ\text{C}$) induces sharp BIPDs without implying epilepsy.</li>
+              </ul>
+              <p>
+                In <strong>Polysomnography (PSG)</strong>, AASM scoring integrates EEG sleep stages, anterior tibialis EMG for <strong>PLMS</strong> (arousal-linked leg bursts), and respiratory airflow/effort ($0.1\text{–}15\text{ Hz}$ LFF/HFF) to classify apneas ($\ge 10\text{ s}$ airflow cessation): <strong>Central</strong> (absent drive &amp; effort), <strong>Obstructive</strong> (continued effort against occluded airway), and <strong>Mixed</strong> (central onset evolving into obstructive effort).
+              </p>
+            </div>
+          </div>
+
+          <!-- BCI & Neurofeedback Box -->
+          <div class="callout callout-cli">
+            <h4 class="microhead">Motor-Imagery BCI &amp; QEEG Neurotherapy</h4>
+            <p style="margin: 0;">
+              While Common Spatial Patterns (CSP) are sensitive to noise and small training sets, Siuly, Li &amp; Zhang demonstrate that combining <strong>Cross-Correlation (CC)</strong> with 6 statistical features (mean, SD, skewness, kurtosis, max, min) and <strong>LS-SVM</strong> achieves <strong>97.89%</strong> classification accuracy on BCI Competition III Dataset IVb (vs. 95.31% Logistic Regression), while Optimum Allocation + Naive Bayes improves detection up to 20.90%. In cognitive/psychiatric assessment, three-stimulus oddball ERPs reveal executive hypoactivation in schizophrenia, and QEEG-guided <strong>neurofeedback</strong> trains voluntary modulation of deviant spectral bands.
+            </p>
+          </div>
+
+          <!-- Interactive Simulator 7: Clinical & BCI Case Explorer -->
+          <div class="lab-panel">
+            <div class="lab-header">
+              <div>
+                <div class="data-label" style="color: var(--accent-clinical);">Interactive Lab 07 // Clinical Waveform &amp; BCI Atlas</div>
+                <h3 class="subhead" style="margin: 0;">Diagnostic Electrophysiology &amp; Polysomnography Case Simulator</h3>
+              </div>
+              <div class="control-group" style="min-width: 260px;">
+                <label for="cli-case-select" class="field-label">Select Clinical / BCI Pattern</label>
+                <select id="cli-case-select" onchange="setClinicalCase(this.value)">
+                  <option value="epilepsy3hz">1. Generalized 3 Hz Spike-and-Wave (Absence)</option>
+                  <option value="burstsupp">2. Postanoxic Burst Suppression (&le; 20 &mu;V flat)</option>
+                  <option value="ceamajor">3. CEA Major Cerebral Ischemia (&gt;75% fast loss)</option>
+                  <option value="psgobstruct">4. PSG Obstructive vs. Central Sleep Apnea</option>
+                  <option value="mibci">5. Motor Imagery BCI (Mu/Beta ERD + LS-SVM)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="canvas-well" style="min-height: 250px;">
+              <canvas id="cli-canvas" style="height: 240px;"></canvas>
+            </div>
+
+            <div class="readout-strip">
+              <div class="readout-cell">
+                <div class="data-label">Primary Signature</div>
+                <div class="readout-val" id="cli-sig-out">3.0 Hz Spike-Slow Wave</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Quantitative Threshold</div>
+                <div class="readout-val" id="cli-thresh-out">Generalized Synchronous</div>
+              </div>
+              <div class="readout-cell">
+                <div class="data-label">Clinical / Engineering Action</div>
+                <div class="readout-val" id="cli-action-out" style="color: var(--accent-clinical);">Confirm absence; check JME polyspikes</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sources Note -->
+      <footer class="sources-footer">
+        <div class="data-label" style="margin-bottom: var(--space-xs);">Primary Technical Sources</div>
+        <p style="margin: 0;">
+          All mathematical derivations, biophysical models, signal-processing algorithms, and clinical diagnostic thresholds in this reference guide are grounded in: Risto J. Ilmoniemi &amp; Jukka Sarvas, <em>Brain Signals: Physics and Mathematics of MEG and EEG</em>; John S. Ebersole, Aatif M. Husain &amp; Douglas R. Nordli Jr., <em>Current Practice of Clinical Electroencephalography</em>; Juri D. Kropotov, <em>Quantitative EEG, Event-Related Potentials and Neurotherapy</em>; Siuly Siuly, Yan Li &amp; Yanchun Zhang, <em>EEG Signal Analysis and Classification: Techniques and Applications</em>; and D. Lee Fugal, <em>Conceptual Wavelets in Digital Signal Processing</em>.
+        </p>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. DESIGN TOKEN HELPERS (NO HARDCODED HEX IN BODY LOGIC)
+    // =========================================================================
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function setupCanvas(canvas) {
+      if (!canvas) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(180, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx: ctx, w: w, h: h };
+    }
+
+    // =========================================================================
+    // 1. SIDEBAR, MODULE ACCORDION & CONCEPT MAP NAVIGATION
+    // =========================================================================
+    const PIPELINE_DATA = [
+      {
+        id: 'mod-1',
+        kicker: `Core Mechanism // Stage 01 (Biophysics)`,
+        title: `Synchronous Cortical Postsynaptic Current Dipoles`,
+        desc: `Pyramidal neurons in cortical layers III and V align perpendicularly to the pial surface. Excitatory/inhibitory synaptic inputs create localized sinks and passive return sources that summate across 100,000+ synchronous neurons (10-30 cm squared), whereas brief action potentials (~1 ms) and closed-field stellate cells cancel out.`,
+        input: `Thalamocortical & intracortical bursts; voltage-gated Ca2+ & NMDA active conductances`,
+        output: `Primary current density vector J_p(r) driving macroscopic extracellular fields`,
+        eq: `$$\\mathbf{J}_p^Q(\\mathbf{r}) = Q\\,\\delta(\\mathbf{r} - \\mathbf{r}_Q)\\,\\mathbf{e}_Q, \\qquad \\mathbf{Q} = \\int \\mathbf{J}_p(\\mathbf{r})\\,dV$$`,
+        btnText: `Jump to Module 1: Cellular Origins`
+      },
+      {
+        id: 'mod-2',
+        kicker: `Core Mechanism // Stage 02 (Volume Conduction)`,
+        title: `Quasi-Static Volume Currents & Spherical Symmetry`,
+        desc: `Total current J = J_p - sigma grad(V) propagates instantaneously under quasi-static Maxwell equations. Poor skull conductivity blurs EEG scalp potentials laterally, while MEG depends on primary and inner-skull currents alone — rendering MEG unblurred by the skull yet blind to pure radial dipoles in a sphere.`,
+        input: `Primary cortical current dipole moments Q(r_Q) inside 3-layer head geometry`,
+        output: `Extracranial scalar potentials V(r) [EEG] and magnetic flux B(r) [MEG]`,
+        eq: `$$V(\\mathbf{r}) = \\frac{1}{4\\pi\\sigma}\\frac{\\mathbf{Q}\\cdot(\\mathbf{r}-\\mathbf{r}_Q)}{\\|\\mathbf{r}-\\mathbf{r}_Q\\|^3}, \\qquad \\mathbf{B}(\\mathbf{r}) = \\frac{\\mu_0}{4\\pi}\\frac{\\mathbf{Q}\\times(\\mathbf{r}-\\mathbf{r}_Q)}{\\|\\mathbf{r}-\\mathbf{r}_Q\\|^3}$$`,
+        btnText: `Jump to Module 2: Volume Conduction`
+      },
+      {
+        id: 'mod-3',
+        kicker: `Core Mechanism // Stage 03 (Acquisition)`,
+        title: `Transduction, 10-20 Montages & Nyquist Digitization`,
+        desc: `Reversible Ag/AgCl wet electrodes (0.1-5 kOhm) or cryogenic SQUIDs / wearable OPMs transduce fields into differential voltages. Digital systems sample against a common reference, reformat into bipolar/CAR/Laplacian montages, and digitize via >=16-bit ADCs above twice the highest analog filter cutoff.`,
+        input: `Microvolt scalp potentials (EEG) or femtotesla magnetic flux (MEG)`,
+        output: `Multi-channel digitized matrix Y (N_ch x N_t) with minimal quantization noise`,
+        eq: `$$f_{\\text{Nyquist}} = \\frac{f_s}{2}, \\qquad \\Delta V_{\\text{LSB}} = \\frac{V_{\\text{span}}}{2^B - 1}$$`,
+        btnText: `Jump to Module 3: Hardware & Montages`
+      },
+      {
+        id: 'mod-4',
+        kicker: `Core Mechanism // Stage 04 (Conditioning)`,
+        title: `Zero-Phase Filtering, SSP & FastICA Unmixing`,
+        desc: `Ocular dipoles, myogenic bursts, cardiac fields, and mains hum dwarf cerebral signals. Zero-phase FIR/IIR filtering preserves ERP peak latency, SSP projects out known artifact topographies, and FastICA maximizes non-Gaussianity after PCA whitening to unmix independent artifact sources.`,
+        input: `Raw contaminated sensor time series Y with EOG, EMG, ECG, and drift`,
+        output: `Artifact-suppressed clean data matrix Y_clean with preserved neural phase`,
+        eq: `$$\\mathbf{u}_j^{\\text{new}} = \\frac{1}{N}\\sum_{i=1}^N G'(\\mathbf{u}_j^T\\mathbf{X}(:,i))\\mathbf{X}(:,i) - \\alpha_j\\mathbf{u}_j, \\quad \\mathbf{W}_{\\text{new}} = \\mathbf{W}(\\mathbf{W}^T\\mathbf{W})^{-1/2}$$`,
+        btnText: `Jump to Module 4: Preprocessing & ICA`
+      },
+      {
+        id: 'mod-5',
+        kicker: `Core Mechanism // Stage 05 (Feature Extraction)`,
+        title: `Time-Frequency Wavelets, PSD & Nonlinear Complexity`,
+        desc: `Nonstationary brain signals are segmented into quasi-stationary windows for statistical moments, Hjorth descriptors, tapered Welch PSD, and Morlet/Daubechies wavelet decompositions (CWT/DWT/UDWT) that overcome the fixed STFT Gabor uncertainty trade-off, alongside Lyapunov and entropy metrics.`,
+        input: `Clean continuous or epoched multi-channel neural time series`,
+        output: `Time-locked ERPs, ERD/ERS power, wavelet coefficients, and nonlinear features`,
+        eq: `$$X_k = \\sum_{n=0}^{N-1} x_n e^{-j2\\pi nk/N}, \\qquad \\text{ERD}_i = \\frac{P_i - P_b}{P_b}, \\qquad \\Delta t \\cdot \\Delta f \\ge \\frac{1}{4\\pi}$$`,
+        btnText: `Jump to Module 5: Core Signal Analysis`
+      },
+      {
+        id: 'mod-6',
+        kicker: `Core Mechanism // Stage 06 (Source Imaging)`,
+        title: `Ill-Posed Inverse Solvers, Beamformers & Connectivity`,
+        desc: `Mapping sensor topographies back onto thousands of cortical patches requires regularization (s-LORETA, Minimum-Norm), Equivalent Current Dipoles, or spatial scanning filters (Array Gain, RAP beamformer) alongside MUCA/AJD, Coherence, and Phase Locking Value (PLV).`,
+        input: `Sensor topographies Y and forward lead-field matrix L(p) from BEM/FEM`,
+        output: `3D cortical current source estimates S(p, t) and functional connectivity graphs`,
+        eq: `$$\\mathbf{Q}_k\\mathbf{Y} = \\mathbf{Q}_k\\mathbf{A}\\mathbf{S} + \\mathbf{Q}_k\\boldsymbol{\\varepsilon}, \\qquad \\mathbf{C}_k = \\mathbf{Q}_k\\mathbf{C}\\mathbf{Q}_k$$`,
+        btnText: `Jump to Module 6: Source Localization`
+      },
+      {
+        id: 'mod-7',
+        kicker: `Core Mechanism // Stage 07 (Clinical & BCI)`,
+        title: `Neurocritical Prognosis, Sleep Staging & BCI Decoding`,
+        desc: `Quantitative features drive clinical decisions: identifying 3 Hz absence or postanoxic burst suppression, alerting CEA surgeons to >75% fast-frequency loss, separating central vs. obstructive sleep apnea, and decoding motor imagery with 97.89% LS-SVM accuracy.`,
+        input: `Localized rhythms, evoked latencies (FVEP/SEP/BAEP), PSG airflow, and CC features`,
+        output: `Diagnostic classification, intraoperative neuro-alerts, and BCI control commands`,
+        eq: `$$\\text{CEA Major Ischemia: } \\ge 75\\%\\text{ fast attenuation or } 100\\%\\,\\delta < 1\\text{ Hz}$$`,
+        btnText: `Jump to Module 7: Clinical & BCI`
+      }
+    ];
+
+    let selectedNodeIdx = 0;
+
+    function toggleSidebar() {
+      const shell = document.getElementById('workspace-shell');
+      const btn = document.getElementById('toggle-sidebar-btn');
+      if (!shell) return;
+      const collapsed = shell.classList.toggle('sidebar-collapsed');
+      if (btn) btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      setTimeout(redrawAllCanvases, 240);
+    }
+
+    function toggleModule(modId, btnEl) {
+      const mod = document.getElementById(modId);
+      if (!mod) return;
+      const isCollapsed = mod.classList.toggle('collapsed');
+      if (btnEl) btnEl.textContent = isCollapsed ? 'Expand' : 'Collapse';
+      if (!isCollapsed) setTimeout(redrawAllCanvases, 60);
+    }
+
+    function expandAllModules() {
+      document.querySelectorAll('.module-card').forEach(function(mod) {
+        mod.classList.remove('collapsed');
+        const btn = mod.querySelector('.module-header button');
+        if (btn) btn.textContent = 'Collapse';
+      });
+      setTimeout(redrawAllCanvases, 60);
+    }
+
+    function collapseAllModules() {
+      document.querySelectorAll('.module-card').forEach(function(mod) {
+        mod.classList.add('collapsed');
+        const btn = mod.querySelector('.module-header button');
+        if (btn) btn.textContent = 'Expand';
+      });
+    }
+
+    function focusModule(modId) {
+      const mod = document.getElementById(modId);
+      if (!mod) return;
+      mod.classList.remove('collapsed');
+      const hdrBtn = mod.querySelector('.module-header button');
+      if (hdrBtn) hdrBtn.textContent = 'Collapse';
+
+      document.querySelectorAll('.index-link').forEach(function(link) {
+        link.classList.toggle('active', link.getAttribute('data-module') === modId);
+      });
+
+      const idx = PIPELINE_DATA.findIndex(function(item) { return item.id === modId; });
+      if (idx >= 0) updatePipelineVisuals(idx);
+
+      mod.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(redrawAllCanvases, 120);
+    }
+
+    function selectPipelineNode(idx) {
+      selectedNodeIdx = idx;
+      updatePipelineVisuals(idx);
+      const item = PIPELINE_DATA[idx];
+      if (!item) return;
+
+      const kicker = document.getElementById('drawer-kicker');
+      const title = document.getElementById('drawer-title');
+      const desc = document.getElementById('drawer-desc');
+      const inp = document.getElementById('drawer-input');
+      const out = document.getElementById('drawer-output');
+      const eq = document.getElementById('drawer-eq');
+      const jbtn = document.getElementById('drawer-jump-btn');
+
+      if (kicker) kicker.textContent = item.kicker;
+      if (title) title.textContent = item.title;
+      if (desc) desc.textContent = item.desc;
+      if (inp) inp.textContent = item.input;
+      if (out) out.textContent = item.output;
+      if (eq) {
+        eq.textContent = item.eq;
+        if (typeof renderMathInElement === 'function') {
+          renderMathInElement(eq, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      }
+      if (jbtn) {
+        const span = jbtn.querySelector('span');
+        if (span) span.textContent = item.btnText;
+      }
+
+      document.querySelectorAll('.index-link').forEach(function(link) {
+        link.classList.toggle('active', link.getAttribute('data-module') === item.id);
+      });
+    }
+
+    function updatePipelineVisuals(idx) {
+      const nodes = document.querySelectorAll('.pipe-node');
+      nodes.forEach(function(node) {
+        const nIdx = parseInt(node.getAttribute('data-node'), 10);
+        const badge = node.querySelector('.pipe-rel-badge');
+        node.classList.remove('selected', 'upstream', 'downstream');
+        if (nIdx === idx) {
+          node.classList.add('selected');
+          if (badge) {
+            badge.textContent = 'Selected';
+            badge.className = 'pipe-rel-badge chip-bio';
+          }
+        } else if (nIdx < idx) {
+          node.classList.add('upstream');
+          if (badge) {
+            badge.textContent = 'Upstream';
+            badge.className = 'pipe-rel-badge chip-acq';
+          }
+        } else {
+          node.classList.add('downstream');
+          if (badge) {
+            badge.textContent = 'Downstream';
+            badge.className = 'pipe-rel-badge chip-dsp';
+          }
+        }
+      });
+    }
+
+    function jumpToSelectedModule() {
+      const item = PIPELINE_DATA[selectedNodeIdx];
+      if (item) focusModule(item.id);
+    }
+
+    function applyQuickFilter(kw) {
+      const inp = document.getElementById('pipeline-search');
+      if (inp) {
+        inp.value = kw;
+        filterPipeline(kw);
+      }
+    }
+
+    function clearPipelineSearch() {
+      const inp = document.getElementById('pipeline-search');
+      if (inp) inp.value = '';
+      filterPipeline('');
+    }
+
+    function filterPipeline(query) {
+      const q = (query || '').trim().toLowerCase();
+      const status = document.getElementById('search-status-text');
+      const nodes = document.querySelectorAll('.pipe-node');
+      const mods = document.querySelectorAll('.module-card');
+
+      if (!q) {
+        nodes.forEach(function(n) { n.classList.remove('dimmed', 'search-match'); });
+        mods.forEach(function(m) { m.classList.remove('search-hit-module'); });
+        if (status) status.textContent = '';
+        return;
+      }
+
+      let matchCount = 0;
+      let firstMod = null;
+      mods.forEach(function(mod) {
+        const kw = (mod.getAttribute('data-keywords') || '').toLowerCase();
+        const txt = (mod.textContent || '').toLowerCase();
+        const hit = kw.indexOf(q) !== -1 || txt.indexOf(q) !== -1;
+        mod.classList.toggle('search-hit-module', hit);
+        const modId = mod.id;
+        const pNode = document.querySelector('.pipe-node[data-module="' + modId + '"]');
+        if (pNode) {
+          pNode.classList.toggle('search-match', hit);
+          pNode.classList.toggle('dimmed', !hit);
+        }
+        if (hit) {
+          matchCount++;
+          if (!firstMod) firstMod = modId;
+        }
+      });
+
+      if (status) {
+        status.textContent = matchCount > 0 ? matchCount + ' module(s) match "' + query.trim() + '"' : 'No modules matched "' + query.trim() + '"';
+      }
+      if (firstMod) {
+        const idx = PIPELINE_DATA.findIndex(function(item) { return item.id === firstMod; });
+        if (idx >= 0) selectPipelineNode(idx);
+      }
+    }
+
+    // =========================================================================
+    // 2. MODULE 1 LAB: CELLULAR SYNCHRONY & UP/DOWN STATE SIMULATOR
+    // =========================================================================
+    let sim1State = { mode: 'sync', sync: 85, pspMs: 45, gammaHz: 40 };
+
+    function setSim1Mode(mode) {
+      sim1State.mode = mode;
+      ['sync', 'async', 'stellate', 'updown'].forEach(function(m) {
+        const b = document.getElementById('sim1-mode-' + m);
+        if (b) b.setAttribute('aria-pressed', m === mode ? 'true' : 'false');
+      });
+      if (mode === 'async') { sim1State.sync = 15; document.getElementById('sim1-sync-slider').value = 15; document.getElementById('sim1-sync-val').textContent = '15'; }
+      if (mode === 'sync') { sim1State.sync = 85; document.getElementById('sim1-sync-slider').value = 85; document.getElementById('sim1-sync-val').textContent = '85'; }
+      drawSim1();
+    }
+
+    function updateSim1Sync(val) {
+      sim1State.sync = parseInt(val, 10);
+      const el = document.getElementById('sim1-sync-val');
+      if (el) el.textContent = val;
+      drawSim1();
+    }
+
+    function updateSim1Psp(val) {
+      sim1State.pspMs = parseInt(val, 10);
+      const el = document.getElementById('sim1-psp-val');
+      if (el) el.textContent = val;
+      drawSim1();
+    }
+
+    function updateSim1Gamma(val) {
+      sim1State.gammaHz = parseInt(val, 10);
+      const el = document.getElementById('sim1-gamma-val');
+      if (el) el.textContent = val;
+      drawSim1();
+    }
+
+    function drawSim1() {
+      const canvas = document.getElementById('sim1-canvas');
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const ctx = box.ctx, w = box.w, h = box.h;
+      const cBg = getToken('--background');
+      const cGrid = getToken('--outline-variant');
+      const cText = getToken('--on-surface-variant');
+      const cCyan = getToken('--accent-biophysics');
+      const cAmb = getToken('--accent-acquisition');
+      const cEme = getToken('--accent-dsp');
+      const cRose = getToken('--accent-clinical');
+
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Grid
+      ctx.strokeStyle = cGrid;
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 5; g++) {
+        const y = (h / 5) * g;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const N = 320;
+      const tMax = 1.5; // 1.5 seconds
+      const syncFactor = sim1State.sync / 100;
+      const pspWidth = sim1State.pspMs / 1000;
+      const gamma = sim1State.gammaHz;
+
+      // Draw 4 individual microscopic neuron traces in upper half, macroscopic sum in lower half
+      const splitY = h * 0.48;
+      ctx.strokeStyle = cText;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, splitY); ctx.lineTo(w, splitY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = cText;
+      ctx.fillText('MICROSCOPIC NEURONAL PSPs (4 OF 10^5 CELLS)', 12, 18);
+      ctx.fillText('SUMMATED EXTRACELLULAR FIELD / SCALP SIGNAL', 12, splitY + 18);
+
+      const macro = new Float32Array(N);
+      const colors = [cCyan, cAmb, cEme, cRose];
+
+      for (let cell = 0; cell < 12; cell++) {
+        const jitter = (1 - syncFactor) * (cell - 5.5) * 0.045;
+        const polarity = (sim1State.mode === 'stellate') ? (cell % 2 === 0 ? 1 : -1) : 1;
+        const drawTrace = cell < 4;
+
+        if (drawTrace) {
+          ctx.strokeStyle = colors[cell];
+          ctx.lineWidth = 1.25;
+          ctx.globalAlpha = 0.72;
+          ctx.beginPath();
+        }
+
+        for (let i = 0; i < N; i++) {
+          const t = (i / (N - 1)) * tMax;
+          let val = 0;
+          if (sim1State.mode === 'updown') {
+            const slow = Math.sin(2 * Math.PI * 1.1 * (t - jitter));
+            const isUp = slow > -0.1;
+            const nested = isUp ? (0.45 * Math.sin(2 * Math.PI * gamma * (t - jitter * 0.3))) : 0;
+            val = (0.65 * slow + nested) * polarity;
+          } else {
+            // Periodic burst events at t=0.25, 0.70, 1.15
+            const centers = [0.25, 0.70, 1.15];
+            for (let c = 0; c < centers.length; c++) {
+              const dt = t - (centers[c] + jitter);
+              if (dt > 0) {
+                const tau = pspWidth;
+                val += (dt / tau) * Math.exp(1 - dt / tau) * polarity;
+              }
+            }
+            val += 0.12 * Math.sin(2 * Math.PI * 10 * (t - jitter)) * polarity;
+          }
+
+          macro[i] += val / 12;
+          if (drawTrace) {
+            const px = (i / (N - 1)) * w;
+            const py = 40 + cell * 22 - val * 14;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+        }
+        if (drawTrace) {
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // Draw macroscopic summated field
+      ctx.strokeStyle = sim1State.mode === 'stellate' ? cText : cCyan;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let peakMacro = 0;
+      for (let i = 0; i < N; i++) {
+        const amp = Math.abs(macro[i]);
+        if (amp > peakMacro) peakMacro = amp;
+        const px = (i / (N - 1)) * w;
+        const py = h * 0.76 - macro[i] * (h * 0.18);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Update readouts
+      const geomEl = document.getElementById('sim1-geom-out');
+      const qEl = document.getElementById('sim1-q-out');
+      const ovEl = document.getElementById('sim1-overlap-out');
+      const visEl = document.getElementById('sim1-vis-out');
+
+      const qMoment = (peakMacro * 28 * (sim1State.pspMs < 5 ? 0.25 : 1)).toFixed(1);
+      if (geomEl) {
+        geomEl.textContent = sim1State.mode === 'stellate' ? 'Closed Spherical Dendrites' :
+          (sim1State.mode === 'updown' ? 'Cortical Slow-Wave Network' : 'Parallel Layer III/V Palisade');
+      }
+      if (qEl) qEl.textContent = qMoment + ' nA·m';
+      if (ovEl) {
+        ovEl.textContent = sim1State.pspMs < 8 ? 'Poor (Action-Potential Scale)' : 'High (PSP Summation)';
+      }
+      if (visEl) {
+        if (sim1State.mode === 'stellate' || parseFloat(qMoment) < 5) {
+          visEl.textContent = 'Self-Cancelled / Sub-Threshold';
+          visEl.style.color = getToken('--accent-clinical');
+        } else {
+          visEl.textContent = 'Strong Macroscopic Signal';
+          visEl.style.color = getToken('--positive');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. MODULE 2 LAB: RADIAL VS TANGENTIAL DIPOLE EXPLORER
+    // =========================================================================
+    let sim2State = { angleDeg: 45, depth: 0.75, skullRatio: 40 };
+
+    function setDipolePreset(deg, depth) {
+      sim2State.angleDeg = deg;
+      sim2State.depth = depth;
+      document.getElementById('sim2-angle-slider').value = deg;
+      document.getElementById('sim2-angle-val').textContent = String(deg);
+      document.getElementById('sim2-depth-slider').value = Math.round(depth * 100);
+      document.getElementById('sim2-depth-val').textContent = depth.toFixed(2);
+      drawSim2();
+    }
+
+    function updateSim2Angle(v) {
+      sim2State.angleDeg = parseInt(v, 10);
+      document.getElementById('sim2-angle-val').textContent = v;
+      drawSim2();
+    }
+
+    function updateSim2Depth(v) {
+      sim2State.depth = parseInt(v, 10) / 100;
+      document.getElementById('sim2-depth-val').textContent = sim2State.depth.toFixed(2);
+      drawSim2();
+    }
+
+    function updateSim2Skull(v) {
+      sim2State.skullRatio = parseInt(v, 10);
+      document.getElementById('sim2-skull-val').textContent = v;
+      drawSim2();
+    }
+
+    function drawSim2() {
+      const canvas = document.getElementById('sim2-canvas');
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const ctx = box.ctx, w = box.w, h = box.h;
+
+      const cBg = getToken('--background');
+      const cGrid = getToken('--outline-variant');
+      const cOut = getToken('--outline');
+      const cCyan = getToken('--accent-biophysics');
+      const cAmb = getToken('--accent-acquisition');
+      const cText = getToken('--on-surface');
+      const cMuted = getToken('--on-surface-variant');
+
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Left half: 3-shell head cross-section; Right half: Angular EEG V(phi) vs MEG B_r(phi) profile
+      const cx = w * 0.25;
+      const cy = h * 0.56;
+      const rScalp = Math.min(w * 0.21, h * 0.40);
+      const rSkull = rScalp * 0.90;
+      const rBrain = rScalp * 0.80;
+
+      // Draw concentric shells
+      ctx.strokeStyle = cOut;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, rScalp, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = cAmb;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(cx, cy, rSkull, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = cGrid;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, rBrain, 0, Math.PI * 2); ctx.stroke();
+
+      // Dipole position along vertical axis (top of head)
+      const rQ = rBrain * sim2State.depth;
+      const qx = cx;
+      const qy = cy - rQ;
+      const rad = (sim2State.angleDeg * Math.PI) / 180;
+      const dx = Math.sin(rad);
+      const dy = -Math.cos(rad); // 0 deg points straight up (radial)
+
+      // Draw dipole arrow
+      const arrowLen = 26;
+      ctx.strokeStyle = cText;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(qx - dx * 10, qy - dy * 10);
+      ctx.lineTo(qx + dx * arrowLen, qy + dy * arrowLen);
+      ctx.stroke();
+
+      ctx.fillStyle = cCyan;
+      ctx.beginPath(); ctx.arc(qx, qy, 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = cMuted;
+      ctx.fillText('3-LAYER SPHERICAL HEAD (S1, S2, S3)', 14, 18);
+      ctx.fillText('EXTRACRANIAL PROFILES (-90° TO +90°)', w * 0.52, 18);
+
+      // Right plot: angular profiles across top scalp arc theta in [-pi/2, pi/2]
+      const px0 = w * 0.52;
+      const pw = w * 0.44;
+      const midY = h * 0.55;
+
+      ctx.strokeStyle = cGrid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px0, midY); ctx.lineTo(px0 + pw, midY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px0 + pw / 2, 34); ctx.lineTo(px0 + pw / 2, h - 22); ctx.stroke();
+
+      const samples = 160;
+      const qTan = Math.sin(rad);
+      const qRad = Math.cos(rad);
+      const blurWidth = 0.22 + (sim2State.skullRatio / 80) * 0.42;
+      const depthGain = Math.pow(sim2State.depth, 1.8);
+
+      // EEG Potential V(phi)
+      ctx.strokeStyle = cAmb;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i < samples; i++) {
+        const phi = ((i / (samples - 1)) - 0.5) * Math.PI;
+        const dPhi = phi;
+        // Radial monopole-like surface bump + tangential dipolar pattern broadened by skull ratio
+        const vRad = qRad * Math.exp(-(dPhi * dPhi) / (2 * blurWidth * blurWidth));
+        const vTan = qTan * (dPhi / blurWidth) * Math.exp(-(dPhi * dPhi) / (2 * blurWidth * blurWidth)) * 1.4;
+        const vVal = (vRad + vTan) * depthGain * (1 - 0.004 * sim2State.skullRatio);
+        const x = px0 + (i / (samples - 1)) * pw;
+        const y = midY - vVal * (h * 0.32);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // MEG Radial Field B_r(phi) -- strictly proportional to tangential moment, zero skull blur
+      ctx.strokeStyle = cCyan;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i < samples; i++) {
+        const phi = ((i / (samples - 1)) - 0.5) * Math.PI;
+        const megSharp = 0.24;
+        // Tangential dipole produces antisymmetric B_r extrema on either side of sulcus
+        const bVal = qTan * (phi / megSharp) * Math.exp(-(phi * phi) / (2 * megSharp * megSharp)) * 1.55 * depthGain;
+        const x = px0 + (i / (samples - 1)) * pw;
+        const y = midY - bVal * (h * 0.32);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Legend
+      ctx.fillStyle = cAmb;
+      ctx.fillText('EEG V(r) [Blurred by Skull]', px0, h - 10);
+      ctx.fillStyle = cCyan;
+      ctx.fillText('MEG B_r(r) [Tangential Only]', px0 + pw * 0.52, h - 10);
+
+      // Update readouts
+      document.getElementById('sim2-qtan-out').textContent = qTan.toFixed(2) + ' Q';
+      document.getElementById('sim2-qrad-out').textContent = qRad.toFixed(2) + ' Q';
+      document.getElementById('sim2-meg-out').textContent = sim2State.angleDeg === 0 ? '0.0% (Silent Radial)' : (qTan * 100).toFixed(1) + '% max';
+      document.getElementById('sim2-eeg-out').textContent = sim2State.skullRatio > 30 ? 'Strong Lateral Smear' : 'Moderate Spatial Spread';
+    }
+
+    // =========================================================================
+    // 4. MODULE 3 LABS: 10-20 MONTAGE & ADC NYQUIST SIMULATOR
+    // =========================================================================
+    const ELEC_POS = [
+      { name: 'Fp1', x: 95, y: 54 }, { name: 'Fp2', x: 165, y: 54 },
+      { name: 'F7', x: 52, y: 84 }, { name: 'F3', x: 88, y: 92 }, { name: 'Fz', x: 130, y: 90 }, { name: 'F4', x: 172, y: 92 }, { name: 'F8', x: 208, y: 84 },
+      { name: 'T3', x: 34, y: 140 }, { name: 'C3', x: 82, y: 140 }, { name: 'Cz', x: 130, y: 140 }, { name: 'C4', x: 178, y: 140 }, { name: 'T4', x: 226, y: 140 },
+      { name: 'T5', x: 52, y: 196 }, { name: 'P3', x: 88, y: 188 }, { name: 'Pz', x: 130, y: 190 }, { name: 'P4', x: 172, y: 188 }, { name: 'T6', x: 208, y: 196 },
+      { name: 'O1', x: 95, y: 226 }, { name: 'O2', x: 165, y: 226 }
+    ];
+
+    let montageState = { mode: 'referential', focus: 'T3' };
+    let adcState = { fs: 100, fsig: 22, bits: 16 };
+
+    function initScalpMap() {
+      const layer = document.getElementById('scalp-electrodes-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      ELEC_POS.forEach(function(el) {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'elec-node');
+        g.setAttribute('onclick', `selectSpikeFocus('${el.name}')`);
+
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', el.x);
+        c.setAttribute('cy', el.y);
+        c.setAttribute('r', '13');
+        c.setAttribute('class', el.name === montageState.focus ? 'elec-circle active-focus' : 'elec-circle');
+        c.setAttribute('id', 'elec-circle-' + el.name);
+
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', el.x);
+        t.setAttribute('y', el.y);
+        t.setAttribute('class', 'elec-label');
+        t.textContent = el.name;
+
+        g.appendChild(c);
+        g.appendChild(t);
+        layer.appendChild(g);
+      });
+    }
+
+    function selectSpikeFocus(name) {
+      montageState.focus = name;
+      const lbl = document.getElementById('spike-focus-label');
+      if (lbl) lbl.textContent = name;
+      ELEC_POS.forEach(function(el) {
+        const c = document.getElementById('elec-circle-' + el.name);
+        if (c) c.setAttribute('class', el.name === name ? 'elec-circle active-focus' : 'elec-circle');
+      });
+      drawMontageCanvas();
+    }
+
+    function setMontage(mode) {
+      montageState.mode = mode;
+      const mapIds = { referential: 'mtg-ref', bipolar: 'mtg-bip', car: 'mtg-car', laplacian: 'mtg-lap' };
+      Object.keys(mapIds).forEach(function(k) {
+        const b = document.getElementById(mapIds[k]);
+        if (b) b.setAttribute('aria-pressed', k === mode ? 'true' : 'false');
+      });
+      const exp = document.getElementById('montage-explanation');
+      if (exp) {
+        if (mode === 'referential') {
+          exp.innerHTML = `<strong>Referential Montage (E_i - Ref):</strong> When E1 is more negative than Ref, the trace deflects <strong>upward</strong>. The channel at the focus (${montageState.focus}) exhibits the largest upward deflection; changing reference shifts baseline "sea level" without altering spatial gradients.`;
+        } else if (mode === 'bipolar') {
+          exp.innerHTML = `<strong>Longitudinal Bipolar Chain (E1 - E2):</strong> Chained pairs across anterior-posterior lines produce a classic <strong>phase reversal</strong> (opposing upward and downward deflections pointing toward each other) centered directly at the negative spike focus.`;
+        } else if (mode === 'car') {
+          exp.innerHTML = `<strong>Common Average Reference (CAR):</strong> Subtracts the instantaneous mean across all 19 electrodes. Sharpens focal spikes while slightly spreading a tiny inverted deflection across distant electrodes if the focus is very broad.`;
+        } else {
+          exp.innerHTML = `<strong>Surface Laplacian (Hjorth Source Derivation):</strong> Subtracts the weighted average of immediate neighboring electrodes, acting as a high-pass spatial filter that cancels diffuse volume-conducted activity and isolates radial focal generators.`;
+        }
+      }
+      drawMontageCanvas();
+    }
+
+    function getElectrodePotential(name, focusName) {
+      const e = ELEC_POS.find(function(p) { return p.name === name; });
+      const f = ELEC_POS.find(function(p) { return p.name === focusName; });
+      if (!e || !f) return 0;
+      const dx = (e.x - f.x) / 48;
+      const dy = (e.y - f.y) / 48;
+      const dist2 = dx * dx + dy * dy;
+      // Negative potential at focus (stored as negative microvolts)
+      return -120 * Math.exp(-dist2 / 0.85);
+    }
+
+    function drawMontageCanvas() {
+      const canvas = document.getElementById('montage-canvas');
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const ctx = box.ctx, w = box.w, h = box.h;
+      const cBg = getToken('--background');
+      const cGrid = getToken('--outline-variant');
+      const cText = getToken('--on-surface');
+      const cAmb = getToken('--accent-acquisition');
+      const cRose = getToken('--accent-clinical');
+
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Build 5 display channels centered on left temporal / parasagittal chain or containing focus
+      let channels = [];
+      if (montageState.mode === 'bipolar') {
+        channels = [
+          { label: 'Fp1 - F7', a: 'Fp1', b: 'F7' },
+          { label: 'F7 - T3', a: 'F7', b: 'T3' },
+          { label: 'T3 - T5', a: 'T3', b: 'T5' },
+          { label: 'T5 - O1', a: 'T5', b: 'O1' },
+          { label: 'F3 - C3', a: 'F3', b: 'C3' }
+        ];
+      } else {
+        const refTag = montageState.mode === 'referential' ? 'Ref' : (montageState.mode === 'car' ? 'Avg' : 'Lap');
+        channels = [
+          { label: 'Fp1 - ' + refTag, a: 'Fp1', b: null },
+          { label: 'F7 - ' + refTag, a: 'F7', b: null },
+          { label: 'T3 - ' + refTag, a: 'T3', b: null },
+          { label: 'T5 - ' + refTag, a: 'T5', b: null },
+          { label: 'C3 - ' + refTag, a: 'C3', b: null }
+        ];
+        // Ensure clicked focus is visible in top slot if outside left temporal chain
+        const hasFocus = channels.some(function(ch) { return ch.a === montageState.focus; });
+        if (!hasFocus) {
+          channels[2] = { label: montageState.focus + ' - ' + refTag, a: montageState.focus, b: null };
+        }
+      }
+
+      // Compute CAR mean if needed
+      let carMean = 0;
+      ELEC_POS.forEach(function(ep) { carMean += getElectrodePotential(ep.name, montageState.focus); });
+      carMean /= ELEC_POS.length;
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      const N = 180;
+      for (let chIdx = 0; chIdx < channels.length; chIdx++) {
+        const ch = channels[chIdx];
+        const yBase = 28 + chIdx * ((h - 38) / channels.length);
+
+        ctx.strokeStyle = cGrid;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(95, yBase); ctx.lineTo(w - 12, yBase); ctx.stroke();
+
+        ctx.fillStyle = cText;
+        ctx.fillText(ch.label, 8, yBase + 4);
+
+        let amp = 0;
+        if (montageState.mode === 'bipolar') {
+          amp = getElectrodePotential(ch.a, montageState.focus) - getElectrodePotential(ch.b, montageState.focus);
+        } else if (montageState.mode === 'referential') {
+          amp = getElectrodePotential(ch.a, montageState.focus);
+        } else if (montageState.mode === 'car') {
+          amp = getElectrodePotential(ch.a, montageState.focus) - carMean;
+        } else {
+          // Laplacian: subtract average of 4 nearest neighbors
+          const node = ELEC_POS.find(function(p) { return p.name === ch.a; });
+          const neighbors = ELEC_POS.filter(function(p) { return p.name !== ch.a; }).sort(function(p1, p2) {
+            const d1 = Math.hypot(p1.x - node.x, p1.y - node.y);
+            const d2 = Math.hypot(p2.x - node.x, p2.y - node.y);
+            return d1 - d2;
+          }).slice(0, 4);
+          let nAvg = 0;
+          neighbors.forEach(function(nb) { nAvg += getElectrodePotential(nb.name, montageState.focus); });
+          nAvg /= neighbors.length;
+          amp = getElectrodePotential(ch.a, montageState.focus) - nAvg;
+        }
+
+        // Clinical polarity convention: negative (E1 < E2) -> upward deflection!
+        ctx.strokeStyle = Math.abs(amp) > 35 ? cRose : cAmb;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          const spike = Math.exp(-Math.pow((t - 0.52) / 0.032, 2));
+          const bg = 0.06 * Math.sin(2 * Math.PI * 6 * t + chIdx);
+          // Since amp is negative for negative spike, subtracting (-amp) makes upward deflection (smaller canvas y)
+          const deflection = (-amp * 0.16) * spike + bg * 12;
+          const px = 95 + t * (w - 107);
+          const py = yBase - deflection;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+    }
+
+    function updateAdcFs(v) {
+      adcState.fs = parseInt(v, 10);
+      document.getElementById('adc-fs-val').textContent = v;
+      drawAdcCanvas();
+    }
+
+    function updateAdcFsig(v) {
+      adcState.fsig = parseInt(v, 10);
+      document.getElementById('adc-fsig-val').textContent = v;
+      drawAdcCanvas();
+    }
+
+    function updateAdcBits(v) {
+      adcState.bits = parseInt(v, 10);
+      drawAdcCanvas();
+    }
+
+    function drawAdcCanvas() {
+      const canvas = document.getElementById('adc-canvas');
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const ctx = box.ctx, w = box.w, h = box.h;
+      const cBg = getToken('--background');
+      const cGrid = getToken('--outline-variant');
+      const cText = getToken('--on-surface-variant');
+      const cAmb = getToken('--accent-acquisition');
+      const cCyan = getToken('--accent-biophysics');
+      const cRose = getToken('--accent-clinical');
+
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, w, h);
+
+      const dur = 0.25; // 250 ms window
+      const midY = h * 0.52;
+      const ampPx = h * 0.34;
+      const fullScaleMv = 10; // -5 mV to +5 mV
+      const sigAmpMv = 0.25; // 250 uV realistic EEG transient
+
+      ctx.strokeStyle = cGrid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+      // Continuous true analog signal
+      ctx.strokeStyle = cText;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i < 300; i++) {
+        const t = (i / 299) * dur;
+        const yVal = Math.sin(2 * Math.PI * adcState.fsig * t);
+        const px = (i / 299) * w;
+        const py = midY - yVal * ampPx;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Sampled + quantized staircase
+      const levels = Math.pow(2, adcState.bits) - 1;
+      const lsbMv = fullScaleMv / levels;
+      const nSamp = Math.max(4, Math.floor(adcState.fs * dur));
+      const nyq = adcState.fs / 2;
+      const isAliased = adcState.fsig > nyq;
+
+      ctx.strokeStyle = isAliased ? cRose : cAmb;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const pts = [];
+      for (let k = 0; k <= nSamp; k++) {
+        const t = k / adcState.fs;
+        if (t > dur) break;
+        const rawMv = sigAmpMv * Math.sin(2 * Math.PI * adcState.fsig * t);
+        const quantMv = Math.round(rawMv / lsbMv) * lsbMv;
+        const norm = quantMv / sigAmpMv;
+        const px = (t / dur) * w;
+        const py = midY - norm * ampPx;
+        pts.push({ x: px, y: py });
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = cCyan;
+      pts.forEach(function(p) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill();
+      });
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = cText;
+      ctx.fillText('DASHED: TRUE ANALOG SIGNAL   |   SOLID: SAMPLED & QUANTIZED ADC STREAM', 12, 18);
+
+      // Compute alias frequency
+      const rem = adcState.fsig % adcState.fs;
+      const fApparent = rem > nyq ? Math.abs(adcState.fs - rem) : rem;
+
+      document.getElementById('adc-nyquist-out').textContent = nyq.toFixed(1) + ' Hz';
+      const aliasEl = document.getElementById('adc-alias-out');
+      aliasEl.textContent = isAliased ? fApparent.toFixed(1) + ' Hz (ALIASED!)' : adcState.fsig.toFixed(1) + ' Hz (Clean)';
+      aliasEl.style.color = isAliased ? cRose : getToken('--positive');
+
+      const lsbUv = lsbMv * 1000;
+      document.getElementById('adc-lsb-out').textContent = lsbUv >= 1 ? lsbUv.toFixed(2) + ' µV' : (lsbUv >= 0.01 ? lsbUv.toFixed(3) + ' µV' : (lsbUv * 1000).toFixed(2) + ' nV');
+      document.getElementById('adc-sqnr-out').textContent = (6.02 * adcState.bits + 1.76).toFixed(1) + ' dB';
+    }
+
+    // =========================================================================
+    // 5. MODULE 4 LAB: PCA VS FASTICA & EOG ARTIFACT REMOVAL
+    // =========================================================================
+    let icaState = { skewDeg: 32, blinkScale: 2.4, showPca: true, showIca: true, removeEog: false };
+
+    function toggleIcaOverlay(which) {
+      if (which === 'pca') {
+        icaState.showPca = !icaState.showPca;
+        document.getElementById('ica-btn-show-pca').setAttribute('aria-pressed', icaState.showPca ? 'true' : 'false');
+      } else {
+        icaState.showIca = !icaState.showIca;
+        document.getElementById('ica-btn-show-ica').setAttribute('aria-pressed', icaState.showIca ? 'true' : 'false');
+      }
+      drawIcaLab();
+    }
+
+    function toggleEogRemoval() {
+      icaState.removeEog = !icaState.removeEog;
+      const btn = document.getElementById('ica-btn-remove-eog');
+      if (btn) btn.textContent = 'Remove EOG Component: ' + (icaState.removeEog ? 'ON' : 'OFF');
+      drawIcaLab();
+    }
+
+    function updateIcaSkew(v) {
+      icaState.skewDeg = parseInt(v, 10);
+      document.getElementById('ica-angle-val').textContent = v;
+      drawIcaLab();
+    }
+
+    function updateIcaBlink(v) {
+      icaState.blinkScale = parseInt(v, 10) / 10;
+      document.getElementById('ica-blink-val').textContent = icaState.blinkScale.toFixed(1);
+      drawIcaLab();
+    }
+
+    function drawIcaLab() {
+      // 1. Scatter plot of mixed non-orthogonal non-Gaussian sources
+      const cScat = document.getElementById('ica-scatter-canvas');
+      const b1 = setupCanvas(cScat);
+      if (b1) {
+        const ctx = b1.ctx, w = b1.w, h = b1.h;
+        const cBg = getToken('--background');
+        const cGrid = getToken('--outline-variant');
+        const cEme = getToken('--accent-dsp');
+        const cAmb = getToken('--accent-acquisition');
+        const cMuted = getToken('--on-surface-variant');
+        const cRose = getToken('--accent-clinical');
+
+        ctx.fillStyle = cBg;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w * 0.5, cy = h * 0.52;
+        ctx.strokeStyle = cGrid;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+        const a1 = 0.35; // radians
+        const a2 = a1 + (icaState.skewDeg * Math.PI) / 180;
+        const u1x = Math.cos(a1), u1y = Math.sin(a1);
+        const u2x = Math.cos(a2), u2y = Math.sin(a2);
+
+        // Deterministic sparse non-Gaussian scatter points along a1 (neural) & a2 (blink)
+        ctx.fillStyle = cMuted;
+        for (let i = 0; i < 140; i++) {
+          const r1 = (Math.sin(i * 12.9898) * 43758.5453) % 1;
+          const r2 = (Math.sin(i * 78.233) * 43758.5453) % 1;
+          const s1 = Math.sign(r1 - 0.5) * Math.pow(Math.abs(r1 - 0.5) * 2, 2.2) * 75;
+          const s2 = Math.sign(r2 - 0.5) * Math.pow(Math.abs(r2 - 0.5) * 2, 2.2) * 75 * (icaState.blinkScale / 2.2);
+          const x = cx + s1 * u1x + s2 * u2x;
+          const y = cy - (s1 * u1y + s2 * u2y);
+          ctx.beginPath(); ctx.arc(x, y, 2.1, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (icaState.showPca) {
+          // Orthogonal variance bisector axes
+          const avgAng = (a1 + a2) / 2;
+          const p1x = Math.cos(avgAng) * 90, p1y = Math.sin(avgAng) * 90;
+          const p2x = -Math.sin(avgAng) * 70, p2y = Math.cos(avgAng) * 70;
+          ctx.strokeStyle = cRose;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(cx - p1x, cy + p1y); ctx.lineTo(cx + p1x, cy - p1y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - p2x, cy + p2y); ctx.lineTo(cx + p2x, cy - p2y); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (icaState.showIca) {
+          ctx.strokeStyle = cEme;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(cx - u1x * 95, cy + u1y * 95); ctx.lineTo(cx + u1x * 95, cy - u1y * 95); ctx.stroke();
+          ctx.strokeStyle = cAmb;
+          ctx.beginPath(); ctx.moveTo(cx - u2x * 95, cy + u2y * 95); ctx.lineTo(cx + u2x * 95, cy - u2y * 95); ctx.stroke();
+        }
+
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillStyle = cEme; ctx.fillText('ICA_1 (Neural)', 10, 18);
+        ctx.fillStyle = cAmb; ctx.fillText('ICA_2 (EOG)', 120, 18);
+        ctx.fillStyle = cRose; ctx.fillText('PCA (Orthogonal)', 215, 18);
+      }
+
+      // 2. Time-series trace showing raw vs ICA-cleaned frontal EEG
+      const cTrace = document.getElementById('ica-trace-canvas');
+      const b2 = setupCanvas(cTrace);
+      if (b2) {
+        const ctx = b2.ctx, w = b2.w, h = b2.h;
+        const cBg = getToken('--background');
+        const cGrid = getToken('--outline-variant');
+        const cEme = getToken('--accent-dsp');
+        const cRose = getToken('--accent-clinical');
+        const cMuted = getToken('--on-surface-variant');
+
+        ctx.fillStyle = cBg;
+        ctx.fillRect(0, 0, w, h);
+        const midY = h * 0.54;
+        ctx.strokeStyle = cGrid;
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+        const N = 260;
+        // Raw trace (semi-transparent if EOG removed)
+        ctx.strokeStyle = icaState.removeEog ? cMuted : cRose;
+        ctx.globalAlpha = icaState.removeEog ? 0.45 : 1;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          const alpha = 12 * Math.sin(2 * Math.PI * 10 * t * 2) + 5 * Math.sin(2 * Math.PI * 5 * t * 2);
+          const blink = icaState.blinkScale * 26 * (Math.exp(-Math.pow((t - 0.28) / 0.04, 2)) + 0.85 * Math.exp(-Math.pow((t - 0.72) / 0.045, 2)));
+          const px = t * w;
+          const py = midY - (alpha + blink);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        if (icaState.removeEog) {
+          ctx.strokeStyle = cEme;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i < N; i++) {
+            const t = i / (N - 1);
+            const alpha = 12 * Math.sin(2 * Math.PI * 10 * t * 2) + 5 * Math.sin(2 * Math.PI * 5 * t * 2);
+            const px = t * w;
+            const py = midY - alpha;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillStyle = icaState.removeEog ? cEme : cRose;
+        ctx.fillText(icaState.removeEog ? 'CLEANED Fp1-Av (EOG ICA COMPONENT ZEROED)' : 'RAW Fp1-Av (CONTAMINATED BY EOG BLINKS)', 12, 18);
+      }
+    }
+
+    // =========================================================================
+    // 6. MODULE 5 LAB: SUBTABS & WINDOWED FFT VS MORLET CWT SCALOGRAM
+    // =========================================================================
+    function switchMod5Tab(tabId, btnEl) {
+      const mod = document.getElementById('mod-5');
+      if (!mod) return;
+      mod.querySelectorAll('.subtab-btn').forEach(function(b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      mod.querySelectorAll('.subtab-panel').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+    }
+
+    let tfState = { win: 'hann', alphaHz: 10.5, gammaHz: 40, burstTime: 1.20 };
+
+    function setTfWindow(win) {
+      tfState.win = win;
+      ['rect', 'hann', 'black'].forEach(function(wKey) {
+        const b = document.getElementById('tf-win-' + wKey);
+        const match = (wKey === 'black' && win === 'blackman') || wKey === win;
+        if (b) b.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+      drawTfLab();
+    }
+
+    function updateTfAlpha(v) {
+      tfState.alphaHz = parseFloat(v);
+      document.getElementById('tf-alpha-val').textContent = parseFloat(v).toFixed(1);
+      drawTfLab();
+    }
+
+    function updateTfGamma(v) {
+      tfState.gammaHz = parseInt(v, 10);
+      document.getElementById('tf-gamma-val').textContent = v;
+      drawTfLab();
+    }
+
+    function updateTfBurst(v) {
+      tfState.burstTime = parseInt(v, 10) / 100;
+      document.getElementById('tf-burst-val').textContent = tfState.burstTime.toFixed(2);
+      drawTfLab();
+    }
+
+    function drawTfLab() {
+      // Synthesize 2.0 s signal at fs = 160 Hz (320 samples)
+      const fs = 160, N = 320, dur = 2.0;
+      const sig = new Float32Array(N);
+      for (let n = 0; n < N; n++) {
+        const t = n / fs;
+        const delta = 0.7 * Math.sin(2 * Math.PI * 2.5 * t);
+        const alpha = 1.1 * Math.sin(2 * Math.PI * tfState.alphaHz * t);
+        const burstEnv = Math.exp(-Math.pow((t - tfState.burstTime) / 0.11, 2));
+        const gamma = 1.45 * burstEnv * Math.sin(2 * Math.PI * tfState.gammaHz * t);
+        sig[n] = delta + alpha + gamma;
+      }
+
+      // Apply selected window for DFT
+      const winSig = new Float32Array(N);
+      for (let n = 0; n < N; n++) {
+        let wVal = 1;
+        if (tfState.win === 'hann') {
+          wVal = 0.5 * (1 - Math.cos((2 * Math.PI * n) / (N - 1)));
+        } else if (tfState.win === 'blackman') {
+          wVal = 0.42 - 0.5 * Math.cos((2 * Math.PI * n) / (N - 1)) + 0.08 * Math.cos((4 * Math.PI * n) / (N - 1));
+        }
+        winSig[n] = sig[n] * wVal;
+      }
+
+      // 1. PSD Canvas (0 to 65 Hz)
+      const cPsd = document.getElementById('tf-psd-canvas');
+      const b1 = setupCanvas(cPsd);
+      if (b1) {
+        const ctx = b1.ctx, w = b1.w, h = b1.h;
+        const cBg = getToken('--background');
+        const cGrid = getToken('--outline-variant');
+        const cEme = getToken('--accent-dsp');
+        const cText = getToken('--on-surface-variant');
+        ctx.fillStyle = cBg;
+        ctx.fillRect(0, 0, w, h);
+
+        const maxHz = 65;
+        const freqs = 130;
+        const mags = new Float32Array(freqs);
+        let maxMag = 1e-6;
+        for (let k = 0; k < freqs; k++) {
+          const f = (k / (freqs - 1)) * maxHz;
+          let re = 0, im = 0;
+          for (let n = 0; n < N; n++) {
+            const ang = (2 * Math.PI * f * n) / fs;
+            re += winSig[n] * Math.cos(ang);
+            im -= winSig[n] * Math.sin(ang);
+          }
+          const mag = (re * re + im * im) / (N * N);
+          mags[k] = mag;
+          if (mag > maxMag) maxMag = mag;
+        }
+
+        ctx.strokeStyle = cGrid;
+        ctx.lineWidth = 1;
+        for (let fTick = 10; fTick <= 60; fTick += 10) {
+          const x = (fTick / maxHz) * (w - 24) + 12;
+          ctx.beginPath(); ctx.moveTo(x, 26); ctx.lineTo(x, h - 22); ctx.stroke();
+          ctx.fillStyle = cText;
+          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.fillText(fTick + 'Hz', x - 12, h - 8);
+        }
+
+        ctx.strokeStyle = cEme;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let k = 0; k < freqs; k++) {
+          const x = (k / (freqs - 1)) * (w - 24) + 12;
+          const dbNorm = Math.max(0, 1 + 0.22 * Math.log10((mags[k] / maxMag) + 1e-5));
+          const y = (h - 24) - dbNorm * (h - 54);
+          if (k === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillStyle = cText;
+        ctx.fillText('FFT LOG-PSD (' + tfState.win.toUpperCase() + ' TAPER)', 12, 18);
+      }
+
+      // 2. Morlet Wavelet Scalogram Canvas (Time 0..2s vs Freq 2..64 Hz)
+      const cCwt = document.getElementById('tf-cwt-canvas');
+      const b2 = setupCanvas(cCwt);
+      if (b2) {
+        const ctx = b2.ctx, w = b2.w, h = b2.h;
+        const cBg = getToken('--background');
+        const cText = getToken('--on-surface-variant');
+        ctx.fillStyle = cBg;
+        ctx.fillRect(0, 0, w, h);
+
+        const cols = 48, rows = 26;
+        const plotX = 36, plotY = 26, plotW = w - 48, plotH = h - 48;
+        const cellW = plotW / cols, cellH = plotH / rows;
+        const omega0 = 6;
+
+        for (let r = 0; r < rows; r++) {
+          // Top row = 62 Hz, bottom row = 2 Hz
+          const f = 62 - (r / (rows - 1)) * 60;
+          const sigmaT = omega0 / (2 * Math.PI * f);
+          for (let c = 0; c < cols; c++) {
+            const tCenter = ((c + 0.5) / cols) * dur;
+            let re = 0, im = 0;
+            const halfWin = Math.min(0.6, 3 * sigmaT);
+            const nStart = Math.max(0, Math.floor((tCenter - halfWin) * fs));
+            const nEnd = Math.min(N - 1, Math.ceil((tCenter + halfWin) * fs));
+            for (let n = nStart; n <= nEnd; n++) {
+              const dt = (n / fs) - tCenter;
+              const env = Math.exp(-(dt * dt) / (2 * sigmaT * sigmaT));
+              const phase = 2 * Math.PI * f * dt;
+              re += sig[n] * env * Math.cos(phase);
+              im -= sig[n] * env * Math.sin(phase);
+            }
+            const energy = Math.min(1, Math.sqrt(re * re + im * im) / (sigmaT * fs * 0.95));
+            // Map intensity onto obsidian -> emerald -> amber -> bright cyan
+            const alpha = Math.max(0.06, Math.pow(energy, 1.35));
+            ctx.fillStyle = energy > 0.72 ? getToken('--accent-acquisition') :
+              (energy > 0.42 ? getToken('--accent-dsp') : getToken('--accent-biophysics'));
+            ctx.globalAlpha = alpha;
+            ctx.fillRect(plotX + c * cellW, plotY + r * cellH, cellW + 0.5, cellH + 0.5);
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = cText;
+        ctx.fillText('60Hz', 4, plotY + 8);
+        ctx.fillText('30Hz', 4, plotY + plotH * 0.52);
+        ctx.fillText('2Hz', 8, plotY + plotH);
+        ctx.fillText('0.0s', plotX, h - 6);
+        ctx.fillText('1.0s', plotX + plotW * 0.48, h - 6);
+        ctx.fillText('2.0s', plotX + plotW - 22, h - 6);
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillText('MORLET CWT SCALOGRAM (TIME x FREQUENCY)', plotX, 16);
+      }
+    }
+
+    // =========================================================================
+    // 7. MODULE 6 LAB: INVERSE LOCALIZER COMPARISON
+    // =========================================================================
+    let invState = { solver: 'sloreta', sepMm: 55, corr: 0.15, snrDb: 18 };
+
+    function setInvSolver(solver) {
+      invState.solver = solver;
+      ['sloreta', 'beam', 'ecd'].forEach(function(k) {
+        const id = k === 'beam' ? 'inv-mode-beam' : 'inv-mode-' + k;
+        const b = document.getElementById(id);
+        const match = (k === 'beam' && solver === 'beamformer') || k === solver;
+        if (b) b.setAttribute('aria-pressed', match ? 'true' : 'false');
+      });
+      drawInvLab();
+    }
+
+    function updateInvSep(v) {
+      invState.sepMm = parseInt(v, 10);
+      document.getElementById('inv-sep-val').textContent = v;
+      drawInvLab();
+    }
+
+    function updateInvCorr(v) {
+      invState.corr = parseInt(v, 10) / 100;
+      document.getElementById('inv-corr-val').textContent = invState.corr.toFixed(2);
+      drawInvLab();
+    }
+
+    function updateInvSnr(v) {
+      invState.snrDb = parseInt(v, 10);
+      document.getElementById('inv-snr-val').textContent = v;
+      drawInvLab();
+    }
+
+    function drawInvLab() {
+      const canvas = document.getElementById('inv-canvas');
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const ctx = box.ctx, w = box.w, h = box.h;
+      const cBg = getToken('--background');
+      const cGrid = getToken('--outline-variant');
+      const cVio = getToken('--accent-source');
+      const cCyan = getToken('--accent-biophysics');
+      const cAmb = getToken('--accent-acquisition');
+      const cRose = getToken('--accent-clinical');
+      const cText = getToken('--on-surface-variant');
+
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, w, h);
+
+      const baseY = h - 34;
+      const padX = 28;
+      const plotW = w - padX * 2;
+      ctx.strokeStyle = cGrid;
+      ctx.beginPath(); ctx.moveTo(padX, baseY); ctx.lineTo(padX + plotW, baseY); ctx.stroke();
+
+      // Ground-truth dipole positions in [-70mm, +70mm]
+      const x1 = -invState.sepMm / 2;
+      const x2 = invState.sepMm / 2;
+      const N = 220;
+      const noiseAmp = Math.pow(10, -invState.snrDb / 20) * 0.45;
+
+      // Draw ground truth vertical markers
+      const gx1 = padX + ((x1 + 75) / 150) * plotW;
+      const gx2 = padX + ((x2 + 75) / 150) * plotW;
+      ctx.strokeStyle = cCyan;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(gx1, 34); ctx.lineTo(gx1, baseY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx2, 34); ctx.lineTo(gx2, baseY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Compute reconstructed cortical activity profile along 1D ROI slice
+      ctx.strokeStyle = cVio;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+
+      for (let i = 0; i < N; i++) {
+        const pos = -75 + (i / (N - 1)) * 150;
+        let val = 0;
+        if (invState.solver === 'sloreta') {
+          const wBlur = 14 + (1 - Math.min(1, invState.snrDb / 30)) * 8;
+          val = Math.exp(-Math.pow((pos - x1) / wBlur, 2)) + Math.exp(-Math.pow((pos - x2) / wBlur, 2));
+        } else if (invState.solver === 'beamformer') {
+          const wSharp = 4.5 + noiseAmp * 6;
+          // Beamformer cancels correlated sources! High corr suppresses true peaks & shifts to midpoint
+          const cancel = Math.max(0.08, 1 - Math.pow(invState.corr, 1.6) * 0.92);
+          const ghostMid = Math.pow(invState.corr, 2) * 0.65 * Math.exp(-Math.pow(pos / 10, 2));
+          val = cancel * (Math.exp(-Math.pow((pos - x1) / wSharp, 2)) + Math.exp(-Math.pow((pos - x2) / wSharp, 2))) + ghostMid;
+        } else {
+          // Single ECD fit collapses two dipoles into midpoint if correlation or noise is non-trivial
+          val = 1.15 * Math.exp(-Math.pow(pos / 5, 2));
+        }
+        val += noiseAmp * Math.sin(i * 0.43) * 0.25;
+        val = Math.max(0, Math.min(1.4, val));
+        const px = padX + (i / (N - 1)) * plotW;
+        const py = baseY - (val / 1.45) * (h - 76);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = cCyan; ctx.fillText('DASHED: TRUE CORTICAL DIPOLES', padX, 18);
+      ctx.fillStyle = cVio; ctx.fillText('SOLID: RECONSTRUCTED ROI PROFILE', padX + 240, 18);
+      ctx.fillStyle = cText;
+      ctx.fillText('-75 mm', padX, h - 12);
+      ctx.fillText('0 mm (Midline)', padX + plotW * 0.45, h - 12);
+      ctx.fillText('+75 mm', padX + plotW - 44, h - 12);
+
+      // Readouts
+      const mOut = document.getElementById('inv-method-out');
+      const rOut = document.getElementById('inv-res-out');
+      const cOut = document.getElementById('inv-corr-risk-out');
+      if (mOut) {
+        mOut.textContent = invState.solver === 'sloreta' ? 's-LORETA Tomography' :
+          (invState.solver === 'beamformer' ? 'LCMV / RAP Beamformer' : 'Single ECD Fit');
+      }
+      if (rOut) {
+        if (invState.solver === 'ecd') {
+          rOut.textContent = 'Merged Midpoint Ghost';
+          rOut.style.color = cAmb;
+        } else if (invState.solver === 'sloreta' && invState.sepMm < 30) {
+          rOut.textContent = 'Merged Broad Peak (L2 Blur)';
+          rOut.style.color = cAmb;
+        } else if (invState.solver === 'beamformer' && invState.corr > 0.72) {
+          rOut.textContent = 'Source Cancellation!';
+          rOut.style.color = cRose;
+        } else {
+          rOut.textContent = 'Two Distinct Peaks Resolved';
+          rOut.style.color = getToken('--positive');
+        }
+      }
+      if (cOut) {
+        cOut.textContent = (invState.solver === 'beamformer' && invState.corr > 0.65) ? 'HIGH (Beamformer Nulling)' :
+          (invState.corr > 0.65 ? 'Moderate' : 'Low');
+        cOut.style.color = (invState.solver === 'beamformer' && invState.corr > 0.65) ? cRose : cText;
+      }
+    }
+
+    // =========================================================================
+    // 8. MODULE 7 LAB: CLINICAL DIAGNOSTICS, PSG & BCI SIMULATOR
+    // =========================================================================
+    let cliCase = 'epilepsy3hz';
+
+    function setClinicalCase(val) {
+      cliCase = val;
+      drawClinicalLab();
+    }
+
+    function drawClinicalLab() {
+      const canvas = document.getElementById('cli-canvas');
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const ctx = box.ctx, w = box.w, h = box.h;
+      const cBg = getToken('--background');
+      const cGrid = getToken('--outline-variant');
+      const cRose = getToken('--accent-clinical');
+      const cCyan = getToken('--accent-biophysics');
+      const cAmb = getToken('--accent-acquisition');
+      const cEme = getToken('--accent-dsp');
+      const cText = getToken('--on-surface-variant');
+
+      ctx.fillStyle = cBg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = cGrid;
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 6; g++) {
+        const x = (w / 6) * g;
+        ctx.beginPath(); ctx.moveTo(x, 24); ctx.lineTo(x, h - 18); ctx.stroke();
+      }
+
+      const N = 360;
+      const sigOut = document.getElementById('cli-sig-out');
+      const thrOut = document.getElementById('cli-thresh-out');
+      const actOut = document.getElementById('cli-action-out');
+      ctx.font = '11px "JetBrains Mono", monospace';
+
+      if (cliCase === 'epilepsy3hz') {
+        const midY = h * 0.54;
+        ctx.strokeStyle = cRose;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = (i / (N - 1)) * 3.0; // 3 seconds
+          const phase = (t * 3.0) % 1;
+          // Sharp spike followed by rounded slow wave at 3 Hz
+          const spike = Math.exp(-Math.pow((phase - 0.14) / 0.045, 2)) * 1.35;
+          const wave = Math.sin(Math.PI * Math.max(0, (phase - 0.2) / 0.75)) * (phase > 0.2 ? 0.85 : 0);
+          const px = (i / (N - 1)) * w;
+          const py = midY - (spike + wave - 0.35) * (h * 0.26);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = cText;
+        ctx.fillText('3.0 Hz GENERALIZED SPIKE-AND-WAVE (3.0 s EPOCH)', 12, 18);
+        if (sigOut) sigOut.textContent = '3.0 Hz Spike-and-Slow-Wave';
+        if (thrOut) thrOut.textContent = 'Generalized Bifrontally Predominant';
+        if (actOut) actOut.textContent = 'Typical Absence / check JME polyspikes';
+      } else if (cliCase === 'burstsupp') {
+        const midY = h * 0.54;
+        ctx.strokeStyle = cRose;
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = (i / (N - 1)) * 10.0;
+          const inBurst = (t > 1.2 && t < 2.6) || (t > 6.2 && t < 7.6);
+          const yVal = inBurst ? (Math.sin(t * 28) * 0.7 + Math.sin(t * 63) * 0.5) : (Math.sin(t * 9) * 0.03);
+          const px = (i / (N - 1)) * w;
+          const py = midY - yVal * (h * 0.30);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.fillStyle = cText;
+        ctx.fillText('POSTANOXIC BURST SUPPRESSION (<= 20 uV FLAT INTERVALS, 10 s)', 12, 18);
+        if (sigOut) sigOut.textContent = 'Alternating High-Volt Bursts / Flatline';
+        if (thrOut) thrOut.textContent = '<= 20 uV Interburst (3% FP rate)';
+        if (actOut) actOut.textContent = 'Check Myoclonic SE within 24 h post-arrest';
+      } else if (cliCase === 'ceamajor') {
+        const midY = h * 0.54;
+        ctx.strokeStyle = cAmb;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          const clamped = t > 0.42;
+          const fast = (clamped ? 0.20 : 1.0) * (0.45 * Math.sin(t * 140) + 0.35 * Math.sin(t * 95));
+          const slowDelta = (clamped ? 1.0 : 0.15) * Math.sin(t * 18);
+          const px = t * w;
+          const py = midY - (fast + slowDelta) * (h * 0.24);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        const clampX = w * 0.42;
+        ctx.strokeStyle = cRose;
+        ctx.beginPath(); ctx.moveTo(clampX, 24); ctx.lineTo(clampX, h - 18); ctx.stroke();
+        ctx.fillStyle = cRose;
+        ctx.fillText('CAROTID CLAMP -> MAJOR ISCHEMIA', clampX + 6, 36);
+        ctx.fillStyle = cText;
+        ctx.fillText('INTRAOPERATIVE CEA MONITORING (PRE-CLAMP VS. POST-CLAMP)', 12, 18);
+        if (sigOut) sigOut.textContent = '>= 75% Fast Attenuation + < 1 Hz Delta';
+        if (thrOut) thrOut.textContent = 'Major Ischemic Threshold Exceeded';
+        if (actOut) actOut.textContent = 'Alert Surgeon Immediately (Consider Shunt)';
+      } else if (cliCase === 'psgobstruct') {
+        // Upper: Nasal Airflow; Lower: Thoracic Effort (Obstruction: effort persists, airflow flat!)
+        const yAir = h * 0.36, yEff = h * 0.74;
+        ctx.fillStyle = cText;
+        ctx.fillText('PSG RESPIRATORY MONITOR (>= 10 s APNEA: CENTRAL VS. OBSTRUCTIVE)', 12, 18);
+        ctx.fillStyle = cCyan; ctx.fillText('AIRFLOW', 12, yAir - 22);
+        ctx.fillStyle = cAmb; ctx.fillText('THORACIC EFFORT', 12, yEff - 22);
+
+        ctx.strokeStyle = cCyan;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          const apnea = t > 0.28 && t < 0.74;
+          const val = apnea ? 0.02 : Math.sin(t * 48);
+          const px = t * w;
+          const py = yAir - val * 26;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = cAmb;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          // Central segment (0.28..0.44) -> zero effort; Obstructive (0.44..0.74) -> paradoxical effort continues!
+          const centralGap = t > 0.28 && t < 0.44;
+          const val = centralGap ? 0.02 : Math.sin(t * 48) * (t > 0.44 && t < 0.74 ? 1.15 : 1.0);
+          const px = t * w;
+          const py = yEff - val * 26;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        if (sigOut) sigOut.textContent = 'Mixed Apnea (Central -> Obstructive)';
+        if (thrOut) thrOut.textContent = 'Airflow Cessation >= 10 s (0.1-15 Hz)';
+        if (actOut) actOut.textContent = 'Distinguish airway occlusion vs. drive loss';
+      } else {
+        // Motor Imagery ERD over C3/C4
+        const midY = h * 0.54;
+        ctx.strokeStyle = cEme;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < N; i++) {
+          const t = i / (N - 1);
+          const cue = t > 0.35;
+          const muAmp = cue ? 0.28 : 1.0;
+          const val = muAmp * Math.sin(t * 95) + 0.12 * Math.sin(t * 210);
+          const px = t * w;
+          const py = midY - val * (h * 0.28);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        const cueX = w * 0.35;
+        ctx.strokeStyle = cCyan;
+        ctx.beginPath(); ctx.moveTo(cueX, 24); ctx.lineTo(cueX, h - 18); ctx.stroke();
+        ctx.fillStyle = cCyan;
+        ctx.fillText('MOTOR IMAGERY CUE -> CONTRALATERAL MU ERD', cueX + 6, 36);
+        ctx.fillStyle = cText;
+        ctx.fillText('BCI COMPETITION III (C3 SENSORIMOTOR STRIP)', 12, 18);
+        if (sigOut) sigOut.textContent = 'Sensorimotor Mu/Beta ERD';
+        if (thrOut) thrOut.textContent = 'CC + 6-Feature LS-SVM: 97.89%';
+        if (actOut) actOut.textContent = 'Decode Left vs. Right Motor Imagery';
+      }
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & RESIZE HANDLING
+    // =========================================================================
+    function redrawAllCanvases() {
+      drawSim1();
+      drawSim2();
+      drawMontageCanvas();
+      drawAdcCanvas();
+      drawIcaLab();
+      drawTfLab();
+      drawInvLab();
+      drawClinicalLab();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      initScalpMap();
+      selectPipelineNode(0);
+      redrawAllCanvases();
+    });
+
+    window.addEventListener('resize', function() {
+      redrawAllCanvases();
+    });
+  </script>
+</body>
+</html>
